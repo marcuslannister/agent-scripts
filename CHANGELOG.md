@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (matt bbadaa6) and regenerated the selection-preserving skills matrix.
+
 - Refreshed tracked skills and regenerated the selection-preserving skills matrix.
 
 - `architect` and `herdr-coordinator` end the final report with a question: does the user want to run `/mattpocock-skills:retro`? The agent cannot start `retro` itself, because the skill has `disable-model-invocation: true`.

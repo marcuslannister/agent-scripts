@@ -38,7 +38,7 @@
 | `codex-huge-context` | steipete/agent-scripts | skill | N | N | ~4015 |
 | `codexbar` | steipete/agent-scripts | skill | N | N | ~700 |
 | `context-audit` | marcus | skill | Y | Y | ~1624 |
-| `crabbox` | steipete/agent-scripts | skill | N | N | ~1750 |
+| `crabbox` | steipete/agent-scripts | skill | N | N | ~2377 |
 | `create-cli` | steipete/agent-scripts | skill | N | N | ~834 |
 | `design-control-loop` | humanlayer/skills | skill | N | N | ~3850 |
 | `diagnosing-bugs` | mattpocock/skills | skill | N | Y | ~2165 |
@@ -72,7 +72,7 @@
 | `grilling` | mattpocock/skills | skill | N | Y | ~516 |
 | `handoff` | mattpocock/skills | skill | N | Y | ~235 |
 | `herdr` | herdrdev/herdr | skill | Y | Y | ~3792 |
-| `herdr-coordinator` | marcus | skill | Y | Y | ~7204 |
+| `herdr-coordinator` | marcus | skill | Y | Y | ~7356 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
 | `html-plan` | anthropics/claude-plugins-community | skill | N | N | ~2944 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
@@ -143,7 +143,7 @@
 | `native-app-performance` | steipete/agent-scripts | skill | N | N | ~486 |
 | `neat-freak` | KKKKhazix/khazix-skills | skill | N | N | ~1344 |
 | `notcrawl` | steipete/agent-scripts | skill | N | N | ~271 |
-| `nowledge-mem:bridge` | nowledge-community | plugin | N | N | ~3780 |
+| `nowledge-mem:bridge` | nowledge-community | plugin | N | N | ~4157 |
 | `nowledge-mem:distill-memory` | nowledge-community | plugin | N | N | ~806 |
 | `nowledge-mem:read-working-memory` | nowledge-community | plugin | N | N | ~1064 |
 | `nowledge-mem:save-thread` | nowledge-community | plugin | N | N | ~560 |
@@ -222,7 +222,7 @@
 | `things-todo` | steipete/agent-scripts | skill | N | N | ~709 |
 | `to-questionnaire` | mattpocock/skills | skill | N | Y | ~725 |
 | `to-spec` | mattpocock/skills | skill | N | Y | ~760 |
-| `to-tickets` | mattpocock/skills | skill | N | Y | ~1451 |
+| `to-tickets` | mattpocock/skills | skill | N | Y | ~1439 |
 | `tres-asc845-swap-reprice-skill` | anthropics/claude-plugins-community | skill | N | N | ~2233 |
 | `tres-asset-balance-validation` | anthropics/claude-plugins-community | skill | N | N | ~4498 |
 | `tres-cost-basis` | anthropics/claude-plugins-community | skill | N | N | ~6869 |
