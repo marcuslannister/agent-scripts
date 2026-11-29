@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `tests/update-plugins-test.sh` unsets `NOWLEDGE_LEAN_CODEX` and `NMEM_FULL_CONTEXT` at the start. The dotfiles `.zshenv` now exports `NOWLEDGE_LEAN_CODEX=1` on Macs, and the default-run case failed with "default run patched the Codex plugin".
+
 - Global `AGENTS.md`: replies use `■` for top-level list items and `•` for nested items, not `-` or `*`. Regenerated `global/AGENTS.codex.md`.
 
 - `sources.json` marks the `ponytail` and `nowledge-mem` Codex plugins `"codexUpgrade": "manual"`, so the routine refresh no longer reinstalls them. Each reinstall could change the plugin hooks, and then Codex asked to approve them again. The new `agent-tooling/upgrade-codex-plugins.sh` upgrades the manual Codex plugins when the user runs it.

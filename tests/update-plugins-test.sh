@@ -15,6 +15,8 @@ mkdir -p "$FIXTURE" "$BIN" "$STATE"
 # Keep the real ~/.claude hooks out of every run below.
 export HOME="$TMP_ROOT/home"
 unset CODEX_HOME # the nowledge patch reads it before ~/.codex
+# The user's shell can set these (dotfiles .zshenv); each test case sets its own.
+unset NOWLEDGE_LEAN_CODEX NMEM_FULL_CONTEXT
 cp "$REPO_ROOT/agent-tooling/update-plugins.sh" "$REPO_ROOT/agent-tooling/nowledge-lean-codex-pi.sh" "$FIXTURE/"
 
 cat > "$FIXTURE/sources.json" <<'JSON'
