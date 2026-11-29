@@ -19,7 +19,7 @@ Design background: `~/Projects/home/docs/research/herdr-multi-agent-roles.md` ("
 1. Run `test "${HERDR_ENV:-}" = 1`. If it fails, say that the session is not in Herdr and stop.
 2. Use the Herdr CLI to create tabs and to start and inspect agents (`herdr tab create`, `herdr agent start / list / get / read / prompt`). If you are not sure of an argument, read `herdr <command> --help` first. Do not guess. Do not run bare `herdr`, because it opens the TUI.
 3. Read your own section in [Agents](#agents). Learn how your host tells you that a background command ended.
-4. The monitor is `wait-settled.sh` in the folder of this skill (`~/.claude/skills/herdr-coordinator/` or `~/.agents/skills/herdr-coordinator/`).
+4. The folder of this skill (`~/.claude/skills/herdr-coordinator/` or `~/.agents/skills/herdr-coordinator/`) has two scripts: `dispatch.sh` starts a worker (step 5), and `wait-settled.sh` is the monitor (step 6).
 5. Planning is your own job. The coordinator runs as Claude Code on Fable at high effort: `claude --model fable --effort high`. If Fable is not usable (for example "out of usage credits"), use Opus at the same effort: `claude --model opus --effort high`. If this session runs on another model, tell the user once, and continue.
 
 ## 1. Understand the work
@@ -28,7 +28,7 @@ Read the request and the plan that it points to, until you can split the work: t
 
 Small lookups (paths, symbols, call sites, tests) go to the `Explore` subagent, not to a Herdr tab. A tab starts a full interactive agent, which is too heavy for a lookup. Ask Explore for paths and evidence, not full files.
 
-Look at the current state: does `herdr agent list` show other agents in the same checkout, and does `git status` show changes that are not yours? Ask the questions that change the split now. If the plan is not detailed enough, and a split needs a large read of code, make an exploration the first read-only task. Its result must fit on one screen: module boundaries, interfaces, risks, and a proposed split. Do not do the read yourself.
+Look at the current state: does `herdr agent list` show other agents in the same checkout, and does `git status` show changes that are not yours? Ask the questions that change the split now. When the user sends a screenshot, ask whether it shows the current state or the target, and name the surface that it shows (for example tray, panel, or widget). A target read as the current state sends the work to the wrong place. If the plan is not detailed enough, and a split needs a large read of code, make an exploration the first read-only task. Its result must fit on one screen: module boundaries, interfaces, risks, and a proposed split. Do not do the read yourself.
 
 ## 2. Split and order
 
@@ -60,7 +60,7 @@ Use the first rule that applies:
 
 Pass the model and the effort explicitly for each kind, so that a worker does not depend on the settings of the machine.
 
-Code review is not a task in this table. Step 7 sets it: Codex Astra at medium effort. All code comes from Claude workers, so the review comes from a second vendor. Check the valid Codex model names with `codex debug models`.
+Code review is not a task in this table. Step 7 sets it: Codex Astra at medium effort. All code comes from Claude workers, so the review comes from a second vendor. Check the valid Codex model names with `codex debug models | jq -r '.models[].slug'`. The full output is about 800 KB.
 
 The kind of the coordinator (Claude Code or Codex) does not change the kind of the workers.
 
@@ -86,7 +86,7 @@ The record has four kinds of files. Keep the stable content apart from the conte
   - **Task table**: task, agent name, agent kind, dependencies, how to verify, task file.
   - **Shared constraints**, at minimum:
     - Do only your own task. Do not start the next one. Do not edit the coordination record.
-    - Work on the task branch that the task file names. Commit there, so the review has a base revision.
+    - Work on the task branch that the task file names. The coordinator made it and checked it out. Do not switch branches: all agents share one checkout, so a switch moves everyone. Commit there, so the review has a base revision.
     - `git add` only your own files. Do not stash, check out, or reset uncommitted changes of other people.
     - Whether the worker can open helper tabs (if yes, which kind, and the worker stays responsible for them).
     - Which shared files the coordinator owns (for example the issue list, the to-do list, the root `AGENTS.md`, the progress checkboxes of the plan). Findings outside the scope go to "For the coordinator" in the summary.
@@ -116,16 +116,13 @@ If a worker finds a trap for later workers (a hook that reorders a whole file, a
 For each task that can start:
 
 1. Make sure that it is not running: check `status.md` and `herdr agent list`.
-2. Make the task branch and record the base revision in the task file.
-3. Open a new tab in the current workspace and folder, without focus, with the agent name as the label:
-   `herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" --label <agent name> --no-focus`
-   The root pane id is `.result.root_pane.pane_id` in the JSON. Start the agent in that pane:
-   `herdr agent start <agent name> --kind <kind> --pane <root pane id> -- <start arguments>`
-   The shell of a new tab can need some seconds. If you get `agent_pane_busy`, wait and try again.
-4. Codex and Claude Code show a "Trust this folder?" dialog on their first start in a folder. `agent start` can return `agent_not_ready` ("blocked during startup"), or it can return `agent_started` before the dialog shows. Thus, after `agent start`, run `herdr agent get <agent name>`. If the state is `blocked`, read the screen with `herdr pane read <pane id> --source visible`; the default source can show an old screen. Show the dialog to the user and ask before you answer it. Do not answer it yourself.
-5. Use the kind, the model, and the start arguments from the task table ([step 3](#3-choose-the-agent)).
-6. Give the task with `herdr agent prompt <agent name> "<prompt>"`. The prompt has only some sentences: which task, which sections of `brief.md` and `tasks/<agent name>.md` to read, continue until the done criteria are met without a wait for confirmation, and reply as the deliverable says at the end. Add the changes since you wrote the record (for example "Task D is done in <commit>, and all tests pass again"). Do not add `--wait`.
-7. After `agent start` succeeds, start the monitor and update `status.md`.
+2. Make the task branch with `git switch -c <branch>`, so the shared checkout is on it, and record the base revision in the task file. Workers do not switch branches. To run two code tasks at the same time, give each its own worktree (`git worktree add`), and run step 3 from that folder.
+3. Start the worker with `bash <skill folder>/dispatch.sh <agent name> <kind> "<prompt>" -- <start arguments>`. Take the kind, the model, and the start arguments from the task table ([step 3](#3-choose-the-agent)). The script opens a tab in the current folder without focus, starts the agent, waits until it is ready, sends the prompt, and reads the screen before and after the prompt. Herdr can report a dialog as `idle` (the folder trust dialog, the Codex hook review), and such a dialog eats the prompt.
+   - Exit 0: the prompt is sent. The script prints the pane id.
+   - Exit 2: a dialog waits. The script prints the screen. Show the dialog to the user and ask before you answer it (`herdr pane send-keys <pane id> <key>`). Then send the prompt again with `herdr agent prompt <agent name> "<prompt>"`, and check that `herdr agent get` shows `working`.
+   - Exit 1: a Herdr error. Read the message, and do not start a second agent with the same name.
+4. The prompt has only some sentences: which task, which sections of `brief.md` and `tasks/<agent name>.md` to read, continue until the done criteria are met without a wait for confirmation, and reply as the deliverable says at the end. Add the changes since you wrote the record (for example "Task D is done in <commit>, and all tests pass again"). Do not add `--wait`.
+5. After the prompt is sent, start the monitor and update `status.md`.
 
 Name each agent `<work>-<task>` (for example `refactor-p3-http`), so that `herdr agent list` keeps it apart from the agents of other projects. A coordinator that you start, for example at a context handoff, gets the tab label `[coord] <goal>` and the agent name `coord-<goal>` (for example `coord-refactor-p3`), so that the user finds it at once. `<goal>` is the short goal of the new session, as in step 3 of `handoff.md`. Herdr agent names allow only lowercase letters, digits, `-`, and `_`.
 
@@ -158,7 +155,7 @@ Read the terminal only when the monitor reports blocked, timeout, or agent gone,
 A task with code changes gets a review in two parts. Both use the base revision from the task file. Give each reviewer the verified facts about the environment (probe output, API shapes, tool versions), not only the diff, so it does not report guesses as findings. This is the same rule as step 5 of `/architect`. Keep the two skills the same.
 
 - **Second review, chosen by size**: if the diff has fewer than about 200 changed lines in one module, run the `ponytail:ponytail-review` skill on it. Otherwise, run the `mattpocock-skills:code-review` skill. Use the base revision as the fixed point and the task file as the spec.
-- **Bugs, regressions, and security, on every diff**: dispatch the review to Codex in a new tab as a read-only task (step 5): `--kind codex`, with `-m gpt-6.2-astra -c model_reasoning_effort=medium` in the start arguments. First write the diff to the record with `git diff <base>...HEAD -- . > <record>/evidence/<agent name>.diff`, from the repository root, and give the reviewer that path. Its report goes to a fixed path and starts with a summary: the conclusion, then one line for each finding (number, severity, location). If the Codex usage limit is reached, give the diff file to the `reviewer` subagent instead, and write this in the decision table. The subagent cannot run `git`, because a hook blocks Git reads, so it needs the file.
+- **Bugs, regressions, and security, on every diff of 40 changed lines or more**: dispatch the review to Codex in a new tab as a read-only task (step 5): `--kind codex`, with `-m gpt-6.2-astra -c model_reasoning_effort=medium` in the start arguments. First write the diff to the record with `git diff <base>...HEAD -- . > <record>/evidence/<agent name>.diff`, from the repository root, and give the reviewer that path. Its report goes to a fixed path and starts with a summary: the conclusion, then one line for each finding (number, severity, location). If the Codex usage limit is reached, give the diff file to the `reviewer` subagent instead, and write this in the decision table. The subagent cannot run `git`, because a hook blocks Git reads, so it needs the file. Below 40 changed lines, read the full diff yourself instead, and write this in the decision table.
 
 Accept or reject each finding with evidence.
 
