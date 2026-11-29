@@ -126,7 +126,8 @@
         "marketplaces": {
           "claude": "ponytail",
           "codex": "ponytail"
-        }
+        },
+        "codexUpgrade": "manual"
       }
     },
     {
@@ -138,7 +139,8 @@
         "marketplaces": {
           "claude": "nowledge-community",
           "codex": "nowledge-community"
-        }
+        },
+        "codexUpgrade": "manual"
       }
     }
   ]
