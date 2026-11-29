@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Global `AGENTS.md`: replies use `■` for top-level list items and `•` for nested items, not `-` or `*`. Regenerated `global/AGENTS.codex.md`.
+
 - `sources.json` marks the `ponytail` and `nowledge-mem` Codex plugins `"codexUpgrade": "manual"`, so the routine refresh no longer reinstalls them. Each reinstall could change the plugin hooks, and then Codex asked to approve them again. The new `agent-tooling/upgrade-codex-plugins.sh` upgrades the manual Codex plugins when the user runs it.
 
 - Refreshed staged third-party skills (matt bbadaa6) and regenerated the selection-preserving skills matrix.
