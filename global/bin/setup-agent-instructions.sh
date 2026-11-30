@@ -8,6 +8,7 @@ CODEX_MD="$REPO_ROOT/AGENTS.codex.md"
 RULES_DIR="$REPO_ROOT/rules"
 CODEX_POINTER="$HOME/.codex/AGENTS.md"
 PI_POINTER="$HOME/.pi/agent/AGENTS.md"
+AGY_POINTER="$HOME/.gemini/config/AGENTS.md"
 changed=0
 
 if [ ! -f "$AGENTS_MD" ]; then
@@ -76,6 +77,8 @@ ensure_pointer "$HOME/.claude/CLAUDE.md" "$AGENTS_MD"
 # it cannot follow. Pi 1.5.2 never expands the @ imports in it either.
 ensure_pointer "$CODEX_POINTER" "$CODEX_MD" "$AGENTS_MD"
 ensure_pointer "$PI_POINTER" "$CODEX_MD" "$AGENTS_MD"
+# Antigravity CLI (agy) reads global rules from ~/.gemini/config and does not expand @ imports.
+ensure_pointer "$AGY_POINTER" "$CODEX_MD"
 # Makes the ~/.claude/agent-rules/*.md links in AGENTS.md resolve from any cwd.
 # Not ~/.claude/rules: Claude Code loads every file there at startup.
 ensure_pointer "$HOME/.claude/agent-rules" "$RULES_DIR"

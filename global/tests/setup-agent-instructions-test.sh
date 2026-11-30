@@ -66,6 +66,7 @@ test ! -e "$HOME_DIR/.claude/AGENTS.md"
 test "$(readlink "$HOME_DIR/.claude/agent-rules")" = "../../repo/rules"
 test "$(readlink "$HOME_DIR/.pi/agent/AGENTS.md")" = "../../../repo/AGENTS.codex.md"
 test "$(readlink "$HOME_DIR/.codex/AGENTS.md")" = "../../repo/AGENTS.codex.md"
+test "$(readlink "$HOME_DIR/.gemini/config/AGENTS.md")" = "../../../repo/AGENTS.codex.md"
 grep -F "linked $HOME_DIR/.claude/CLAUDE.md -> ../../repo/AGENTS.md" "$TMP_ROOT/first.out" >/dev/null
 
 # The Codex pointer is a symlink, so a repository update refreshes it with no

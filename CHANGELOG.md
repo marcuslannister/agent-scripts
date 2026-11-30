@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `global/bin/setup-agent-instructions.sh` links `~/.gemini/config/AGENTS.md` to `global/AGENTS.codex.md`, so the Antigravity CLI (agy) gets the global rules. agy reads global rules from `~/.gemini/config` and does not expand `@` imports. The Windows script and `check-agent-setup.sh` do not have this pointer.
+
 - `tests/update-plugins-test.sh` unsets `NOWLEDGE_LEAN_CODEX` and `NMEM_FULL_CONTEXT` at the start. The dotfiles `.zshenv` now exports `NOWLEDGE_LEAN_CODEX=1` on Macs, and the default-run case failed with "default run patched the Codex plugin".
 
 - Global `AGENTS.md`: replies use `■` for top-level list items and `•` for nested items, not `-` or `*`. Regenerated `global/AGENTS.codex.md`.
