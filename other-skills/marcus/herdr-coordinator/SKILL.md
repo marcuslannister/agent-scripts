@@ -161,6 +161,8 @@ Accept or reject each finding with evidence.
 
 Stop rule: after two review rounds on one task (a round is one review and one rework), only a regression blocks. A regression is a case that the base or an accepted commit handled correctly, and the change now breaks. Do not send other findings to rework. Make each one a follow-up issue, and write the decision in the decision table. Reason: in a review of a hand-written parser, each round finds a new corner case, so the loop has no end. Keep this rule the same as step 5 of `/architect`.
 
+Time box: a review task asks at most two focus questions. The reviewer can test each one on this machine. The task gives the verified results (test counts, probes), so the reviewer does not run them again. The time box is 20 minutes. When it ends, the reviewer finishes a check that may show a High finding, then reports. The report has a "Not checked" section. Read it. For a risky item (security, data loss, a guard that may fail open), send a second review on that item only. Reason: careful work goes to the risky part, and the rest of the review stays short. Keep this rule the same as step 5 of `/architect`.
+
 Check:
 
 - The done criteria are met, with evidence: test output and counts, screenshots, measurements, not only "tests pass".
