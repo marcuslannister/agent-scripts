@@ -26,6 +26,7 @@ The team is defined in `~/.claude/agents/`. Background: `~/Projects/home/docs/re
    - Always give the reviewer subagent the diff as a file: from the repository root, run `git diff <base>...HEAD -- . > "${TMPDIR:-/tmp}/<task>.diff"`, and give it that path. It cannot run `git`, so a Git command in its prompt gives it no diff.
    - If the diff has fewer than about 200 changed lines in one module, also run the `ponytail:ponytail-review` skill on it.
    - Otherwise, also run the `mattpocock-skills:code-review` skill. Use the base revision as the fixed point and the task as the spec.
+   - Stop rule: after two review rounds on one task (a round is one review and one rework), only a regression blocks. A regression is a case that the base or an accepted commit handled correctly, and the change now breaks. Do not send other findings to rework. Make each one a follow-up issue, and list the decision in the report as open. Reason: in a review of a hand-written parser, each round finds a new corner case, so the loop has no end. Keep this rule the same as step 7 of `/herdr-coordinator`.
 6. Accept or reject each finding with evidence. Send accepted findings to the same implementer with `SendMessage`. Review the changed part again.
 7. Run the acceptance checks yourself. A worker's report is not proof. Report what passed, what failed, and what is still open.
 8. At the end of the report, ask the user whether to run a retrospective. The agent cannot start this skill, so the user types `/mattpocock-skills:retro`.

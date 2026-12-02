@@ -159,6 +159,8 @@ A task with code changes gets a review in two parts. Both use the base revision 
 
 Accept or reject each finding with evidence.
 
+Stop rule: after two review rounds on one task (a round is one review and one rework), only a regression blocks. A regression is a case that the base or an accepted commit handled correctly, and the change now breaks. Do not send other findings to rework. Make each one a follow-up issue, and write the decision in the decision table. Reason: in a review of a hand-written parser, each round finds a new corner case, so the loop has no end. Keep this rule the same as step 5 of `/architect`.
+
 Check:
 
 - The done criteria are met, with evidence: test output and counts, screenshots, measurements, not only "tests pass".
