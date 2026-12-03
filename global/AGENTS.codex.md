@@ -96,7 +96,7 @@ Example:
 - Use Conventional Commits: `feat|fix|refactor|build|ci|chore|docs|style|perf|test`.
 - Amend only when asked.
 - Keep edits small and easy to review. Do not run repository-wide search-and-replace scripts.
-- Apply [artifact privacy](~/.claude/rules/artifacts.md).
+- Apply [artifact privacy](~/.claude/agent-rules/artifacts.md).
 
 # GitHub, CI, and shipping
 
@@ -130,6 +130,8 @@ Example:
 
 - Only the user can start `ship`, by asking in the current task. Task completion does not authorize shipping.
 - `ship` means: update the changelog, make grouped commits, push, then pull. Report "shipped" only after the push to GitHub.
+- Before `ship` commits new or changed script logic, have a reviewer agent (`reviewer` in Claude Code) read the diff, and fix what it finds.
+- Run each push as its own command. Wait for CI in a separate background command, so that a stopped wait cannot hide a completed push.
 - Publish a version or artifact only after an explicit `release` or `publish` request. A tag or push is not a release.
 - Before finishing a release, check that the docs and notes contain the current changelog. Fix missing or stale content.
 - Match the existing changelog style. Prefer one-line bullets. Do not wrap prose manually. Thank `@login` for user-visible work by other people. Do not thank the repository owner for their own changes.
@@ -213,7 +215,7 @@ When Anvil is reachable, a hook blocks commands that only read Git state, and pl
 
 # Web research
 
-- Search with `kagi_search_fetch`.
+- Search with `kagi_search_fetch` and keep `extract_count` at 0, then read the pages you need one at a time. Inline page text can exceed the result limit.
 - Read a page with `http-fetch` (under `mcp__anvil-emacs-eval__`) and `selector="p"`. A `selector` that matches nothing returns the whole page body, so check `extract-miss` in the result.
 - For a page in Chinese or another non-ASCII language, start with `kagi_extract`: it returns clean markdown in one call, and `http-fetch` returns such text as octal-escaped bytes.
 - For a page that needs JavaScript or gives an empty result, use `kagi_extract` or `browser-fetch`.

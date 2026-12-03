@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Global rules: `ship` has a reviewer agent read new script logic first, pushes in a separate command from the CI wait (`github.md`), and web searches keep `extract_count` at 0 (`web.md`). Fixed the dead artifact privacy pointer in `git.md`. Regenerated `global/AGENTS.codex.md`.
+
 - Refreshed staged third-party skills (anthropics 6e83444, claude-community 456db87, danyuchn b390edb, matt fe3b143) and regenerated the selection-preserving skills matrix.
 
 - `global/bin/setup-agent-instructions.sh` links `~/.gemini/config/AGENTS.md` to `global/AGENTS.codex.md`, so the Antigravity CLI (agy) gets the global rules. agy reads global rules from `~/.gemini/config` and does not expand `@` imports. The Windows script and `check-agent-setup.sh` do not have this pointer.

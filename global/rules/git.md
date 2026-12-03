@@ -31,4 +31,4 @@
 - Use Conventional Commits: `feat|fix|refactor|build|ci|chore|docs|style|perf|test`.
 - Amend only when asked.
 - Keep edits small and easy to review. Do not run repository-wide search-and-replace scripts.
-- Apply [artifact privacy](~/.claude/rules/artifacts.md).
+- Apply [artifact privacy](~/.claude/agent-rules/artifacts.md).
