@@ -92,7 +92,7 @@ The record has four kinds of files. Keep the stable content apart from the conte
     - Which shared files the coordinator owns (for example the issue list, the to-do list, the root `AGENTS.md`, the progress checkboxes of the plan). Findings outside the scope go to "For the coordinator" in the summary.
     - If a permission or trust dialog opens, stop and wait. Do not answer it with a guess.
     - If the project keeps a changelog, each rework commit also updates the worker's changelog entry when the rework changes a number or a behavior that the entry states. Reason: an old entry costs one more round to fix.
-  - **Deliverable**: a summary at a fixed path. Its first section is `## Coordinator summary (<agent name>)`, 15 lines at most: the result, the commits, where the evidence is (test output and counts, screenshots, measurements), the worker's own decisions, what is not verified, and what is for the coordinator. The code and the summary go in the same commit. Do not commit only for progress or for the summary. A task without code changes (research, verification) does not commit. The last reply in the tab gives the commit hash (if there is one) and the summary path.
+  - **Deliverable**: a summary at a fixed path. Its first section is `## Coordinator summary (<agent name>)`, 15 lines at most: the result, the commits, where the evidence is (test output and counts, screenshots, measurements), the worker's own decisions, what is not verified, and what is for the coordinator. The code and the summary go in the same commit. Do not commit only for progress or for the summary. A task without code changes (research, verification) does not commit. The last reply in the tab ends with exactly one RESULT line, alone on its line, in plain text (not in a code block): `RESULT <agent name> round=<n> commit=<hash|none> summary=<path>`. The first dispatch is round 1, and each rework is the next round. The prompt gives the round number. The monitor ([step 6](#6-wait)) waits for this line, so a prompt or a record file never contains a filled-in RESULT line: describe the line in words, or keep the `<...>` placeholders. Reason: the worker's screen shows what it is told and what it reads, and the monitor can take a filled-in example for the result.
   - **Decision table**, the last section: number, question, decision, who decided. Add each new decision as a new row at the end of the file.
 - **`tasks/<agent name>.md`**: one for each dispatch. Rework, handover, and experiments each get a new one. It contains: the base revision and the task branch, the scope, what not to do, the done criteria, the checks to run, and what to read this time. Write a new file. Do not append to `brief.md`.
 - **`status.md`**: only you edit it. For each task: the state (planned, in progress, to review, rework, waiting for the user, accepted), the agent name and tab, the result commit, and the wait handle when necessary. Also the review baseline (the last commit that you reviewed). The last section is the log, with one line for each event: append each new line at the end of the file. To change a state, replace only that line. Do not put the full old and new text in a command with a script.
@@ -122,7 +122,7 @@ For each task that can start:
    - Exit 0: the agent works on the prompt. The script prints the pane id.
    - Exit 2: a dialog waits. The script prints the screen. Show the dialog to the user and ask before you answer it (`herdr pane send-keys <pane id> <key>`). Then run `bash <skill folder>/dispatch.sh --resend <agent name> "<prompt>"`. It waits until the agent is ready, sends the prompt, and returns 0 only when the agent shows `working`. The answer of `herdr agent prompt` can show an old state (`done`), so do not use it to check. If the message says that the prompt was sent before the dialog, and the screen shows that the agent took it, only answer the dialog. `--resend` sends nothing to an agent that already shows `working`.
    - Exit 1: a Herdr error, or the agent did not start to work on the prompt. Read the message and the screen, and do not start a second agent with the same name.
-4. The prompt has only some sentences: which task, which sections of `brief.md` and `tasks/<agent name>.md` to read, continue until the done criteria are met without a wait for confirmation, and reply as the deliverable says at the end. Add the changes since you wrote the record (for example "Task D is done in <commit>, and all tests pass again"). Do not add `--wait`.
+4. The prompt has only some sentences: which task, which sections of `brief.md` and `tasks/<agent name>.md` to read, continue until the done criteria are met without a wait for confirmation, and reply as the deliverable says at the end. Give the round number in words (for example "this is round 1"), and keep the round of each task in `status.md`. Do not put a filled-in RESULT line in the prompt. Add the changes since you wrote the record (for example "Task D is done in <commit>, and all tests pass again"). Do not add `--wait`.
 5. After the prompt is sent, start the monitor and update `status.md`.
 
 Name each agent `<work>-<task>` (for example `refactor-p3-http`), so that `herdr agent list` keeps it apart from the agents of other projects. A coordinator that you start, for example at a context handoff, gets the tab label `[coord] <goal>` and the agent name `coord-<goal>` (for example `coord-refactor-p3`), so that the user finds it at once. `<goal>` is the short goal of the new session, as in step 3 of `handoff.md`. Herdr agent names allow only lowercase letters, digits, `-`, and `_`.
@@ -132,12 +132,19 @@ Name each agent `<work>-<task>` (for example `refactor-p3-http`), so that `herdr
 Do not wait for results with `herdr agent wait` or `agent prompt --wait`. They return at the first pause, and in a long task the agent is often idle for a short time between steps. Give each running agent one monitor, and run it in the background:
 
 ```bash
-bash ~/.claude/skills/herdr-coordinator/wait-settled.sh <agent name> 480
+bash ~/.claude/skills/herdr-coordinator/wait-settled.sh <agent name> <round> 480
 ```
 
 Run the command as it is shown, with nothing after it (no `; echo`). Then the exit code of the monitor is the exit code of the background command, and the completion notice shows it without one more read.
 
-The monitor checks `herdr agent get` each 45 seconds. It ends when three checks in a row are `idle` or `done` (exit 0). It ends at once on `blocked` (exit 2), because the agent waits for a person. It also ends when the agent is gone (exit 3) or after the timeout in minutes (exit 4). A timeout is not a failure of the task: read the agent state before you send anything again. Do not send the prompt again.
+The monitor checks the agent state and the screen each 45 seconds. It ends when the screen shows the RESULT line of that round with a value after `commit=` and after `summary=` (exit 0, and it prints the line). `idle` alone is not the end. The other exit codes:
+
+- **2**: the agent is `blocked`, or it is `idle` or `done`, no RESULT line of this round is on the screen, and a known dialog is on the visible screen. The agent waits for a person.
+- **3**: the agent is gone.
+- **4**: the timeout in minutes (third argument, default 480) ended. A timeout is not a failure of the task: read the agent state before you send anything again. Do not send the prompt again.
+- **5**: idle, no result. The agent was `idle` or `done` for 10 minutes without the RESULT line, and the visible screen did not show `still running` for a shell, a monitor, or a background agent. A check that cannot read the pane starts the 10 minutes again, and it does not end the monitor with exit 0 or 5, or with exit 2 for a dialog. Read the screen before you type anything.
+
+If the task continues after exit 2, 4, or 5, start a new monitor with the same round.
 
 - **Get the result the way your host does it.** One host wakes you when a background command ends. Another host gives only a handle that you must poll. See [Agents](#agents). If you do this wrong, the coordination stops and nothing tells you.
 - **One monitor for each agent.** Before you start one, and specially after a wait was interrupted or cut, or after a session resumed, run `pgrep -fl "wait-settled.sh <agent name>"`. If the old one runs and you can get its result, keep it. If it runs and you cannot get its result, kill it and start a new one. Two monitors send two signals for one event, and if you act on both, you dispatch the work two times.
@@ -145,13 +152,13 @@ The monitor checks `herdr agent get` each 45 seconds. It ends when three checks 
 
 ## 7. Review
 
-When the monitor returns `done` or `idle`, read the coordinator summary first. Do not read the terminal or the full summary:
+When the monitor exits 0, read the coordinator summary first. Do not read the terminal or the full summary:
 
 ```bash
 awk '/^## Coordinator summary \(<agent name>\)/{f=1; print; next} f && /^## /{exit} f' <summary path>
 ```
 
-Read the terminal only when the monitor reports blocked, timeout, or agent gone, or when there is no summary, and limit the lines (`herdr agent read <name> --source recent-unwrapped --lines 30`). In the full summary, read only the section that you need: when the summary and the evidence do not agree, or when you need the details of an unverified item or of an item for the coordinator. For details that the next task needs, give that task the path and section, and let it read them.
+Read the terminal only when the monitor reports blocked, timeout, agent gone, or idle with no result (exit 5), or when there is no summary, and limit the lines (`herdr agent read <name> --source recent-unwrapped --lines 30`). In the full summary, read only the section that you need: when the summary and the evidence do not agree, or when you need the details of an unverified item or of an item for the coordinator. For details that the next task needs, give that task the path and section, and let it read them.
 
 A task with code changes gets a review in two parts. Both use the base revision from the task file. Give each reviewer the verified facts about the environment (probe output, API shapes, tool versions), not only the diff, so it does not report guesses as findings. Also give it the nearest `AGENTS.md` of each changed folder as the coding standard. Reason: a folder rule (for example a cost rule for hooks) applies to the diff also when the task file does not name it. This is the same rule as step 5 of `/architect`. Keep the two skills the same.
 
@@ -173,7 +180,7 @@ Check:
 
 If the task left a service for the user, after the check give the user the URL and how to look at it. Set the state to "waiting for the user", and do not accept yet. After the user confirms, tell the original agent with `agent prompt` to stop the service and report. Then accept. Do not kill the pid yourself: this session does not execute, and only the original agent knows the background job or pane of the service.
 
-Do only light checks yourself (the summary, the review, the diff stat, the commit). If a check needs a run of the tests or the application, send it back to the agent or dispatch a verification task. Send rework to the original agent first, because it knows the code. Use `agent prompt` with the path of the review findings. After the rework, review the changed part again. If the context of the original agent is almost full, start a new agent, and first get the handover as in step 4.
+Do only light checks yourself (the summary, the review, the diff stat, the commit). If a check needs a run of the tests or the application, send it back to the agent or dispatch a verification task. Send rework to the original agent first, because it knows the code. Use `agent prompt` with the path of the review findings. The prompt gives the next round number (in words, as in [step 5](#5-dispatch)). Write that round in `status.md`, then start a new monitor with it ([step 6](#6-wait)). Reason: the RESULT line of the old round is still on the screen. After the rework, review the changed part again. If the context of the original agent is almost full, start a new agent, and first get the handover as in step 4.
 
 After you accept: set the state to accepted, move the review baseline to the commit that you reviewed, update the files that you own, and tell the agents that depend on this change what changed and what to read again. Then check your own context as in [step 8](#8-recover-and-hand-over).
 

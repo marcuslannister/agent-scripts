@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `herdr-coordinator`: the monitor call is now `wait-settled.sh <agent name> <round> [timeout minutes]`, and it ends when the worker prints the RESULT line of that round, not after three `idle` checks, because a long task often pauses between steps. A worker ends its last reply with one line of the form `RESULT <agent name> round=<n> commit=<hash|none> summary=<path>`. The round number is there because the old line is still on the screen of a rework. New exit 5 means that the agent was idle for 10 minutes without the line (`WAIT_SETTLED_IDLE_MIN`), so read the screen; the 10 minutes do not run while the screen shows a running shell, monitor, or background agent. Exit 2 also covers a known dialog that Herdr shows as `idle`, for example the Codex startup hook review. A failed pane read never counts as a result or as idle time, and the monitor joins a reply line that the TUI wrapped. `WAIT_SETTLED_CHECKS` is removed, and a call in the old form reads its timeout as the round. `SKILL.md` steps 4 to 7 give the line, the round, and the new call.
+
 - Global `AGENTS.md`: replies use `🔹` for top-level list items, not `■`, and `❓` for each item that asks the user for a decision. Regenerated `global/AGENTS.codex.md`.
 
 - `herdr-coordinator` and `architect`: a reviewer also gets the nearest `AGENTS.md` of each changed folder as the coding standard, because a folder rule (for example the hook cost rule) applies to a diff that the task file does not cover. A new shared constraint in `herdr-coordinator`: a rework commit also updates the worker's changelog entry when it changes a number or a behavior that the entry states.
