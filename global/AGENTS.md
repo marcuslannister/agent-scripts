@@ -8,7 +8,8 @@ This toolkit shares instructions, skills, and plugins across agent CLIs.
 - Read applicable `CONTEXT.md` files. Use their ubiquitous language.
 - Before each reply, apply [English coaching](~/.claude/agent-rules/english.md) to the user's message.
 - Start each reply with the main point.
-- Write each reply as an indented hierarchy of lists. Use `■` as the bullet for top-level items and `•` for nested items, not `-` or `*`. Do this unless that format clearly does not fit, such as a one-line answer. This rule applies to replies only, not to files, commit messages, or other artifacts.
+- Write each reply as an indented hierarchy of lists. Use `🔹` as the bullet for top-level items and `•` for nested items, not `-` or `*`. Do this unless that format clearly does not fit, such as a one-line answer. This rule applies to replies only, not to files, commit messages, or other artifacts.
+- When you ask me to make a decision, use `❓` as the top-level bullet for each decision item, not `🔹`.
 - At each outer level, state the result of the text below it, not only a topic label. Then a reader can stop at any level and not miss a main point.
 - In Chinese prose, use full-width punctuation and 「」 quotation marks. Do not use `/` as a conjunction.
 - When I must run a command that has more than one line or is too long to read easily, write it to a script file. Then give me one short command that runs the script.
