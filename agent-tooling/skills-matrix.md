@@ -13,7 +13,7 @@
 | `aihot` | KKKKhazix/khazix-skills | skill | N | N | ~459 |
 | `algorithmic-art` | anthropics/skills | skill | N | N | ~4933 |
 | `anvil-advanced-ops` | marcus | skill | Y | Y | ~1428 |
-| `architect` | marcus | skill | Y | Y | ~1105 |
+| `architect` | marcus | skill | Y | Y | ~1388 |
 | `asd-ste100-skill` | danyuchn/asd-ste100-skill | skill | Y | Y | ~4122 |
 | `ask-matt` | mattpocock/skills | skill | N | Y | ~3145 |
 | `autoreview` | steipete/agent-scripts | skill | N | N | ~4269 |
@@ -25,7 +25,7 @@
 | `canvas-design` | anthropics/skills | skill | N | N | ~2984 |
 | `chief-of-staff` | mattpocock/skills | skill | N | N | ~1117 |
 | `claude-academy-guide` | anthropics/skills | skill | N | N | ~1978 |
-| `claude-api` | anthropics/skills | skill | N | N | ~26279 |
+| `claude-api` | anthropics/skills | skill | N | N | ~28222 |
 | `claude-automation-recommender` | anthropics/claude-plugins-official | plugin | N | N | ~2709 |
 | `claude-handoff` | mattpocock/skills | skill | N | N | ~356 |
 | `clawsweeper-status` | steipete/agent-scripts | skill | N | N | ~971 |
@@ -72,11 +72,11 @@
 | `grilling` | mattpocock/skills | skill | N | Y | ~516 |
 | `handoff` | mattpocock/skills | skill | N | Y | ~235 |
 | `herdr` | herdrdev/herdr | skill | Y | Y | ~3792 |
-| `herdr-coordinator` | marcus | skill | Y | Y | ~7356 |
+| `herdr-coordinator` | marcus | skill | Y | Y | ~7634 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
 | `html-plan` | anthropics/claude-plugins-community | skill | N | N | ~2944 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
-| `implement` | mattpocock/skills | skill | N | Y | ~155 |
+| `implement` | mattpocock/skills | skill | N | Y | ~163 |
 | `implement-spec` | mattpocock/skills | skill | N | N | ~708 |
 | `improve-claude-md` | humanlayer/skills | skill | N | N | ~2351 |
 | `improve-codebase-architecture` | mattpocock/skills | skill | N | Y | ~1506 |
@@ -136,7 +136,7 @@
 | `mattpocock-skills:writing-great-skills` | mattpocock/skills | plugin | N | N | ~2332 |
 | `mattpocock-skills:writing-shape` | mattpocock/skills | plugin | N | N | ~1479 |
 | `mcp-builder` | anthropics/skills | skill | N | N | ~2773 |
-| `metrix-bar` | metrixbar | skill | Y | Y | ~8124 |
+| `metrix-bar` | metrixbar | skill | Y | Y | ~2010 |
 | `migrate-to-shoehorn` | mattpocock/skills | skill | N | Y | ~697 |
 | `nano-banana-pro` | steipete/agent-scripts | skill | N | N | ~1411 |
 | `narrow-react-prop-types` | humanlayer/skills | skill | N | N | ~1941 |
@@ -156,6 +156,7 @@
 | `oracle` | steipete/agent-scripts | skill | N | N | ~2080 |
 | `pdf` | anthropics/skills | skill | N | N | ~2005 |
 | `peekaboo` | steipete/agent-scripts | skill | N | N | ~3155 |
+| `perfect-docs` | mattpocock/skills | skill | N | N | ~1223 |
 | `ponytail:ponytail` | DietrichGebert/ponytail | plugin | N | N | ~874 |
 | `ponytail:ponytail-audit` | DietrichGebert/ponytail | plugin | N | N | ~1362 |
 | `ponytail:ponytail-debt` | DietrichGebert/ponytail | plugin | N | N | ~450 |
@@ -222,7 +223,7 @@
 | `things-todo` | steipete/agent-scripts | skill | N | N | ~709 |
 | `to-questionnaire` | mattpocock/skills | skill | N | Y | ~725 |
 | `to-spec` | mattpocock/skills | skill | N | Y | ~760 |
-| `to-tickets` | mattpocock/skills | skill | N | Y | ~1439 |
+| `to-tickets` | mattpocock/skills | skill | N | Y | ~1441 |
 | `tres-asc845-swap-reprice-skill` | anthropics/claude-plugins-community | skill | N | N | ~2233 |
 | `tres-asset-balance-validation` | anthropics/claude-plugins-community | skill | N | N | ~4498 |
 | `tres-cost-basis` | anthropics/claude-plugins-community | skill | N | N | ~6869 |
@@ -268,7 +269,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=259 both=8 claude_only=1 codex_only=33 total_claude=9 total_codex=41 -->
+<!-- total=260 both=8 claude_only=1 codex_only=33 total_claude=9 total_codex=41 -->
 
 ## Enable-state
 
