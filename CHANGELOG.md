@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `herdr-coordinator` and `architect`: a reviewer also gets the nearest `AGENTS.md` of each changed folder as the coding standard, because a folder rule (for example the hook cost rule) applies to a diff that the task file does not cover. A new shared constraint in `herdr-coordinator`: a rework commit also updates the worker's changelog entry when it changes a number or a behavior that the entry states.
+
 - `herdr-coordinator`: `dispatch.sh --resend <agent> "<prompt>"` sends the prompt again after the user answers a dialog that ate it. Both modes now return 0 only when the agent shows `working`, because the answer of `herdr agent prompt` can show an old `done` state, and a prompt that the agent did not take now gives exit 1. `test-dispatch.sh` has 4 new cases.
 
 - Global rules: `ship` has a reviewer agent read new script logic first, pushes in a separate command from the CI wait (`github.md`), and web searches keep `extract_count` at 0 (`web.md`). Fixed the dead artifact privacy pointer in `git.md`. Regenerated `global/AGENTS.codex.md`.

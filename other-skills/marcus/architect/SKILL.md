@@ -22,7 +22,7 @@ The team is defined in `~/.claude/agents/`. Background: `~/Projects/home/docs/re
 2. Send the Explore subagent to find the related files, symbols, call sites, and tests.
 3. Make a task branch. Record the base revision.
 4. Give the implementer one task: the base revision, the scope, the acceptance criteria, and the checks to run. Tell it to commit on the task branch.
-5. Review the change. Give each reviewer the verified facts about the environment (probe output, API shapes, tool versions), not only the diff, so it does not report guesses as findings.
+5. Review the change. Give each reviewer the verified facts about the environment (probe output, API shapes, tool versions), not only the diff, so it does not report guesses as findings. Also give it the nearest `AGENTS.md` of each changed folder as the coding standard. Reason: a folder rule (for example a cost rule for hooks) applies to the diff also when the task file does not name it. Keep this rule the same as step 7 of `/herdr-coordinator`.
    - Always give the reviewer subagent the diff as a file: from the repository root, run `git diff <base>...HEAD -- . > "${TMPDIR:-/tmp}/<task>.diff"`, and give it that path. It cannot run `git`, so a Git command in its prompt gives it no diff.
    - If the diff has fewer than about 200 changed lines in one module, also run the `ponytail:ponytail-review` skill on it.
    - Otherwise, also run the `mattpocock-skills:code-review` skill. Use the base revision as the fixed point and the task as the spec.
