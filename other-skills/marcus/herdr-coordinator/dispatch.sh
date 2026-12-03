@@ -11,14 +11,14 @@ resend=0
 [ "${1:-}" = --resend ] && { resend=1; shift; }
 interval="${DISPATCH_INTERVAL:-3}"
 tries="${DISPATCH_TRIES:-10}"
-dialog='Trust this folder|need review|Do you trust|Do you want to proceed'
+dialog='Trust this folder|need review|Do you trust|Do you want to proceed'  # keep the same as wait-settled.sh; see screen-strings.md
 
 state() { herdr agent get "$name" 2>/dev/null | jq -r '.result.agent.agent_status // .result.agent_status // "unknown"'; }
 blocked_screen() { # exit 2 with the screen when the agent is blocked or shows a dialog; $1 is an extra note
   local st screen
   st=$(state)
   screen=$(herdr pane read "$pane" --source visible 2>/dev/null | rg -v '^\s*$' | tail -n 15)
-  if [ "$st" = blocked ] || printf '%s' "$screen" | rg -q "$dialog"; then
+  if [ "$st" = blocked ] || printf '%s' "$screen" | rg -qi "$dialog"; then
     echo "$name: dialog waits in pane $pane ($st). Ask the user before you answer it:${1:+ $1}"
     printf '%s\n' "$screen"; exit 2
   fi

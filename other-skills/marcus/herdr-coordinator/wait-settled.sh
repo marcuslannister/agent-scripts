@@ -10,8 +10,8 @@ usage() { echo "usage: wait-settled.sh <agent name> <round> [timeout minutes]" >
 name="$1" round=$((10#$2)) timeout_min=$((10#${3:-480}))  # 10#: a leading zero is not octal
 interval="${WAIT_SETTLED_INTERVAL:-45}"
 idle_min="${WAIT_SETTLED_IDLE_MIN:-10}"
-dialog='Trust this folder|need review|Do you trust|Do you want to proceed'  # keep the same as dispatch.sh
-busy='(shells?|monitors?|background agents?) still running'
+dialog='Trust this folder|need review|Do you trust|Do you want to proceed'  # keep the same as dispatch.sh; see screen-strings.md
+busy='(shells?|monitors?|background agents?) still running'  # see screen-strings.md
 # The prefix takes a reply bullet or a backtick, but no words: a prompt that names the line must not match.
 result="^[^[:alnum:]]*RESULT $name round=$round commit=[^[:space:]]+ summary=[^[:space:]]+"
 deadline=$(( $(date +%s) + timeout_min * 60 ))
@@ -39,7 +39,7 @@ while :; do
     tail -n 1 <<<"$found"; exit 0
   # Herdr can show a dialog as idle. Read the visible screen only: scrollback keeps answered dialogs.
   # No `rg -q` at the end of a pipeline: with pipefail, its early exit can hide the match.
-  elif [ "$calm" = 1 ] && rg -q "$dialog" <<<"$(rg -v '^\s*$' <<<"$visible" | tail -n 15)"; then
+  elif [ "$calm" = 1 ] && rg -qi "$dialog" <<<"$(rg -v '^\s*$' <<<"$visible" | tail -n 15)"; then
     echo "$name: dialog on screen ($state)"; exit 2
   elif [ "$state" = working ] || rg -q "$busy" <<<"$visible"; then
     idle_since=

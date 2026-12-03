@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Self-check for dispatch.sh with a fake herdr. $STATES is replayed by `agent get`; $SCREENS by `pane read`
-# ("_" is a blank screen, "D" a dialog). `agent prompt` is logged to $tmp/prompted.
+# ("_" is a blank screen, "D" a dialog, "L" a dialog in lowercase). `agent prompt` is logged to $tmp/prompted.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 tmp="$(mktemp -d)"
@@ -8,12 +8,13 @@ trap 'rm -r "$tmp"' EXIT
 cat > "$tmp/herdr" <<'EOF'
 #!/usr/bin/env bash
 next() { local f="$TMPD/$1" n; n=$(cat "$f" 2>/dev/null || echo 0); echo $((n + 1)) > "$f"
-  read -ra s <<< "$2"; echo "${s[$n]:-${s[-1]}}"; }
+  read -ra s <<< "$2"; echo "${s[$n]:-${s[${#s[@]}-1]}}"; }
 case "$1 $2" in
   "tab create") echo created >> "$TMPD/created"; echo '{"result":{"root_pane":{"pane_id":"w1:p9"}}}' ;;
   "agent start") echo '{"result":{"agent":{"agent_status":"idle"}},"type":"agent_started"}' ;;
   "agent get") st=$(next st "$STATES"); [ "$st" = gone ] && { echo '{}'; exit 0; }; printf '{"result":{"agent":{"agent_status":"%s","pane_id":"w1:p9"}}}\n' "$st" ;;
-  "pane read") [ "$(next sc "$SCREENS")" = D ] && echo "  Trust this folder?" || echo "  › Ask anything" ;;
+  "pane read") case $(next sc "$SCREENS") in
+    D) echo "  Trust this folder?" ;; L) echo "  ❯ 1. Yes, I trust this folder" ;; *) echo "  › Ask anything" ;; esac ;;
   "agent prompt") echo sent >> "$TMPD/prompted" ;;
 esac
 EOF
@@ -36,6 +37,7 @@ check 0 1 "idle idle idle working"                 "_"       # clean start: prom
 check 0 1 "unknown unknown idle idle idle working" "_"       # waits until ready
 check 2 0 "blocked"                                "D"       # blocked at start: no prompt
 check 2 0 "idle"                                   "D"       # dialog shown as idle: no prompt
+check 2 0 "idle"                                   "L"       # the dialog match ignores case: no prompt
 check 2 1 "idle"                                   "_ _ D"   # dialog after the prompt: reported
 check 2 1 "idle idle idle blocked"                 "_"       # took the prompt, then asks for a tool at once: exit 2, no resend
 check 0 1 "idle idle idle working blocked"         "_"       # works, then asks for a tool: success, not a dialog

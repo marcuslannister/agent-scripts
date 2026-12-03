@@ -79,6 +79,17 @@ for test_file in global/tests/*-test.sh; do
   bash "$test_file"
 done
 
+section "Skill self-tests"
+for test_file in skills/*/scripts/test-*.sh other-skills/marcus/*/test-*.sh; do
+  # The octopool audit is macOS only: BSD `stat -f`, /bin/zsh, and real symlinks.
+  if [[ $test_file == */test-octopool-audit.sh && $OSTYPE != darwin* ]]; then
+    printf 'SKIP %s: macOS only\n' "$test_file"
+    continue
+  fi
+  printf 'run %s\n' "$test_file"
+  bash "$test_file"
+done
+
 section "Browser helper"
 node --test scripts/browser-tools-profile.test.ts
 node scripts/browser-tools.ts --help >/dev/null

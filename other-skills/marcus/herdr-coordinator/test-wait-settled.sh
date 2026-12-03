@@ -9,7 +9,7 @@ cat > "$tmp/herdr" <<'EOF'
 #!/usr/bin/env bash
 # One `agent get` call is one check. The last state and screen repeat; "gone" fails like agent_not_found.
 n=$(cat "$TMPD/count" 2>/dev/null || echo 0)
-pick() { read -ra l <<< "$1"; echo "${l[$2]:-${l[-1]}}"; }
+pick() { read -ra l <<< "$1"; echo "${l[$2]:-${l[${#l[@]}-1]}}"; }
 case "$1 $2" in
   "agent get")
     echo $((n + 1)) > "$TMPD/count"
@@ -40,6 +40,7 @@ case "$1 $2" in
       P) echo 'RESULT <agent name> round=<n> commit=<hash|none> summary=<path>' ;;
       Q) echo "The reply must end with $line" ;;
       D) echo '  Do you want to proceed?' ;;
+      TL) echo '  ❯ 1. Yes, I trust this folder' ;;  # Claude folder trust: lowercase "trust"
       S) echo "$shell" ;;
       M) echo '✻ Worked for 3m 2s · 1 monitor still running' ;;
       BA) echo '✻ Worked for 3m 2s · 2 background agents still running' ;;
@@ -77,6 +78,7 @@ check 0 "idle"                          "B"            # bullet before the line
 check 0 "idle"                          "T"            # backtick before the line
 check 2 "working blocked"               "_"
 check 2 "idle"                          "D"            # dialog shown as idle
+check 2 "idle"                          "TL"           # the dialog match ignores case
 check 3 "working working gone"          "D"            # dialog words while working
 check 5 "idle"                          "_"            # long idle, no result
 check 5 "done"                          "_"
@@ -115,4 +117,9 @@ usage_check "extra argument"    a 1 1 x
 usage_check "empty name"        "" 1
 usage_check "name with a space" "a b" 1
 usage_check "name with a dot"   "a.*" 1
+# The dialog regex is a copy in two scripts. An empty value means that the line was not found.
+dialog_of() { rg -o "^dialog='[^']*'" "$here/$1" || true; }
+wait_dialog=$(dialog_of wait-settled.sh) dispatch_dialog=$(dialog_of dispatch.sh)
+if [ -n "$wait_dialog" ] && [ "$wait_dialog" = "$dispatch_dialog" ]; then echo "ok   dialog regex is the same as in dispatch.sh"
+else echo "FAIL dialog regex differs: wait-settled.sh [$wait_dialog] dispatch.sh [$dispatch_dialog]"; fail=1; fi
 exit "$fail"
