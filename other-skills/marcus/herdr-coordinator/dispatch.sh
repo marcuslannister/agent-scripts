@@ -2,12 +2,13 @@
 # Start a worker in a new Herdr tab and give it its first prompt, but only when no dialog waits.
 # Herdr can report a startup dialog (folder trust, Codex hook review) as idle, so read the screen too.
 # Usage: dispatch.sh <agent name> <kind> <prompt> [-- <start args>]
-# Exit: 0 prompt sent (prints the pane id), 2 a dialog waits (prints the screen; prompt not sent
-# or not taken), 1 Herdr error, 64 usage.
+#        dispatch.sh --resend <agent name> <prompt>   (after the user answered a dialog that ate the prompt)
+# Exit: 0 the agent works on the prompt (prints the pane id), 2 a dialog waits (prints the screen; prompt
+# not sent or not taken), 1 Herdr error or the agent did not start to work, 64 usage.
 set -uo pipefail
-[ $# -ge 3 ] || { echo "usage: dispatch.sh <agent name> <kind> <prompt> [-- <start args>]" >&2; exit 64; }
-name="$1" kind="$2" prompt="$3"; shift 3
-[ "${1:-}" = "--" ] && shift
+usage() { echo "usage: dispatch.sh <agent name> <kind> <prompt> [-- <start args>] | --resend <agent name> <prompt>" >&2; exit 64; }
+resend=0
+[ "${1:-}" = --resend ] && { resend=1; shift; }
 interval="${DISPATCH_INTERVAL:-3}"
 tries="${DISPATCH_TRIES:-10}"
 dialog='Trust this folder|need review|Do you trust|Do you want to proceed'
@@ -23,17 +24,27 @@ blocked_screen() { # exit 2 with the screen when the agent is blocked or shows a
   fi
 }
 
-pane=$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" --label "$name" --no-focus \
-  | jq -r '.result.root_pane.pane_id // empty')
-[ -n "$pane" ] || { echo "$name: tab create failed" >&2; exit 1; }
+if [ "$resend" = 1 ]; then
+  [ $# -eq 2 ] || usage
+  name="$1" prompt="$2"
+  pane=$(herdr agent get "$name" 2>/dev/null | jq -r '.result.agent.pane_id // empty')
+  [ -n "$pane" ] || { echo "$name: no such agent" >&2; exit 1; }
+else
+  [ $# -ge 3 ] || usage
+  name="$1" kind="$2" prompt="$3"; shift 3
+  [ "${1:-}" = "--" ] && shift
+  pane=$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" --label "$name" --no-focus \
+    | jq -r '.result.root_pane.pane_id // empty')
+  [ -n "$pane" ] || { echo "$name: tab create failed" >&2; exit 1; }
 
-for _ in $(seq "$tries"); do
-  out=$(herdr agent start "$name" --kind "$kind" --pane "$pane" -- "$@" 2>&1)
-  printf '%s' "$out" | rg -q agent_pane_busy || break  # the shell of a new tab can need some seconds
-  sleep "$interval"
-done
-if ! printf '%s' "$out" | rg -q 'agent_started|agent_not_ready|"agent"'; then
-  echo "$name: agent start failed: $out" >&2; exit 1
+  for _ in $(seq "$tries"); do
+    out=$(herdr agent start "$name" --kind "$kind" --pane "$pane" -- "$@" 2>&1)
+    printf '%s' "$out" | rg -q agent_pane_busy || break  # the shell of a new tab can need some seconds
+    sleep "$interval"
+  done
+  if ! printf '%s' "$out" | rg -q 'agent_started|agent_not_ready|"agent"'; then
+    echo "$name: agent start failed: $out" >&2; exit 1
+  fi
 fi
 
 # Wait until the agent is ready; stop at the first dialog.
@@ -45,7 +56,12 @@ done
 blocked_screen
 
 herdr agent prompt "$name" "$prompt" >/dev/null || { echo "$name: prompt failed" >&2; exit 1; }
-# A dialog that opens after start can eat the prompt: the agent then stays idle.
-sleep "$interval"
-blocked_screen
-echo "$pane"
+# A dialog that opens after start can eat the prompt, and the answer of `agent prompt` can show the old state
+# (`done`), so wait until the agent works.
+for _ in $(seq "$tries"); do
+  sleep "$interval"
+  blocked_screen
+  [ "$(state)" = working ] && { echo "$pane"; exit 0; }
+done
+echo "$name: the agent did not start to work on the prompt. Read the screen of pane $pane." >&2
+exit 1
