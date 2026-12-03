@@ -13,7 +13,7 @@
 | `aihot` | KKKKhazix/khazix-skills | skill | N | N | ~459 |
 | `algorithmic-art` | anthropics/skills | skill | N | N | ~4933 |
 | `anvil-advanced-ops` | marcus | skill | Y | Y | ~1428 |
-| `architect` | marcus | skill | Y | Y | ~1388 |
+| `architect` | marcus | skill | Y | Y | ~1454 |
 | `asd-ste100-skill` | danyuchn/asd-ste100-skill | skill | Y | Y | ~4122 |
 | `ask-matt` | mattpocock/skills | skill | N | Y | ~3145 |
 | `autoreview` | steipete/agent-scripts | skill | N | N | ~4269 |
@@ -72,7 +72,7 @@
 | `grilling` | mattpocock/skills | skill | N | Y | ~516 |
 | `handoff` | mattpocock/skills | skill | N | Y | ~235 |
 | `herdr` | herdrdev/herdr | skill | Y | Y | ~3792 |
-| `herdr-coordinator` | marcus | skill | Y | Y | ~7634 |
+| `herdr-coordinator` | marcus | skill | Y | Y | ~8268 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
 | `html-plan` | anthropics/claude-plugins-community | skill | N | N | ~2944 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
@@ -136,7 +136,7 @@
 | `mattpocock-skills:writing-great-skills` | mattpocock/skills | plugin | N | N | ~2332 |
 | `mattpocock-skills:writing-shape` | mattpocock/skills | plugin | N | N | ~1479 |
 | `mcp-builder` | anthropics/skills | skill | N | N | ~2773 |
-| `metrix-bar` | metrixbar | skill | Y | Y | ~2010 |
+| `metrix-bar` | metrixbar | skill | Y | Y | ~2246 |
 | `migrate-to-shoehorn` | mattpocock/skills | skill | N | Y | ~697 |
 | `nano-banana-pro` | steipete/agent-scripts | skill | N | N | ~1411 |
 | `narrow-react-prop-types` | humanlayer/skills | skill | N | N | ~1941 |
@@ -146,7 +146,7 @@
 | `nowledge-mem:bridge` | nowledge-community | plugin | N | N | ~4157 |
 | `nowledge-mem:distill-memory` | nowledge-community | plugin | N | N | ~806 |
 | `nowledge-mem:read-working-memory` | nowledge-community | plugin | N | N | ~1064 |
-| `nowledge-mem:save-thread` | nowledge-community | plugin | N | N | ~560 |
+| `nowledge-mem:save-thread` | nowledge-community | plugin | N | N | ~1530 |
 | `nowledge-mem:search-memory` | nowledge-community | plugin | N | N | ~1298 |
 | `npm` | steipete/agent-scripts | skill | N | N | ~1131 |
 | `obsidian` | steipete/agent-scripts | skill | N | N | ~915 |

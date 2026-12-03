@@ -27,6 +27,7 @@ Fetch the full Markdown page for the task at hand; use `https://metrix.bar/docs/
 | Native UI components, `tw` styling, motion, events, charts & Canvas | `https://metrix.bar/docs/components.md` |
 | Runtime APIs (Fetch, WebSocket, sockets, DNS, OAuth, HTTP ingress, SQLite, IndexedDB, caches, files, Wasm, Crypto, Intl/Temporal, background) | `https://metrix.bar/docs/runtime-apis.md` |
 | System APIs (`<script apis>`, `$metrix.system`, notifications, clipboard, metrics, battery, media, inbox, audio, images/HTML/screenshots/OCR/barcode/face, capture, calendar, selection, BLE, HID) | `https://metrix.bar/docs/system-apis.md` |
+| Data & persistence guidelines (platform paths, storage rules, backups, uninstall cleanup) | `https://metrix.bar/docs/data-storage.md` |
 | Registries, `build.js` & `metrixbar://` install links | `https://metrix.bar/docs/registries.md` |
 | Official dashboard catalog & `.bar` sources | `https://metrix.bar/dashboards/index.json` |
 
@@ -49,9 +50,10 @@ Fetch the full Markdown page for the task at hand; use `https://metrix.bar/docs/
 
 When building or substantially changing a dashboard:
 
-1. **Read the live docs in full**: Always fetch `bar-format.md` and `components.md` completely (if tool output is truncated, keep reading to the end). Also fetch `surfaces.md`, `runtime-apis.md`, `system-apis.md`, or `registries.md` whenever the dashboard uses those features. When connected, cross-check against authenticated `GET /v0/types`; if disconnected, note that runtime compatibility still needs verification against the app.
-2. **Inspect relevant official `.bar` files in full**: Pick 1–2 matching official dashboards from `dashboards/index.json` to check idiomatic layout, state, and interaction patterns without treating them as a ceiling or copying unrelated credentials/logic.
-3. **Confirm a concise design with the user** (skip only if already approved):
+1. **Read the live docs in full**: Always fetch `bar-format.md` and `components.md` completely (if tool output is truncated, keep reading to the end). Also fetch `surfaces.md`, `runtime-apis.md`, `system-apis.md`, `data-storage.md`, or `registries.md` whenever the dashboard uses those features. When connected, cross-check against authenticated `GET /v0/types`; if disconnected, note that runtime compatibility still needs verification against the app.
+2. **Follow the user data & persistence guidelines (`data-storage.md`)**: Keep credentials strictly in `type="secret"` inputs (never in `.bar` source, ordinary inputs, `localStorage`, `SQLite`, `IndexedDB`, `caches`, or logs); expose user-configurable options via `<inputs>` rather than hidden `localStorage` keys; match each storage API to its role (`localStorage` for small sync UI state, `SQLite`/`IndexedDB` for bounded structured data with idempotent schema migrations, `caches` for rebuildable responses/media); and make dashboards start cleanly from empty storage after data cleanup.
+3. **Inspect relevant official `.bar` files in full**: Pick 1–2 matching official dashboards from `dashboards/index.json` to check idiomatic layout, state, and interaction patterns without treating them as a ceiling or copying unrelated credentials/logic.
+4. **Confirm a concise design with the user** (skip only if already approved):
    - Tray metric/icon and any extra surfaces (widget, notch, window style, overlay)
    - Panel hierarchy, native components, and key interactions
    - Loading, empty, error states, and theme adaptation
@@ -63,7 +65,7 @@ Fetch `https://metrix.bar/docs/local-api.md` for exact request/response formats 
 
 1. Keep all service requests, permissions (`<permissions>`), optional APIs (`<script apis="...">`), state, and interactions inside one `.bar` file. Probe optional or platform-dependent features with `await $metrix.caniuse(...)`. Call `$metrix.invalidate()` after asynchronous state changes outside scheduled/UI hooks.
 2. Validate structure with `POST /v0/validate`, then run isolated runtime checks with `POST /v0/check`. Always inspect `{valid, diagnostics}`—HTTP 200 does not imply pass. Use credential-free `fixture`, `steps`, and `screenshot` options for deterministic verification; checks without fixtures may perform permitted live I/O.
-3. Install new instances with `POST /v0/dashboards` and save the returned `id`. To update an existing instance, read `GET /v0/dashboards/{id}/source`, keep its quoted `ETag` and source root `id` unchanged, and send `PUT /v0/dashboards/{id}/source` with `If-Match` (on `412`, re-read and reconcile). Rename via `PATCH /v0/dashboards/{id}`.
+3. Install new instances with `POST /v0/dashboards` and save the returned `id`. To update an existing instance, read `GET /v0/dashboards/{id}/source`, keep its quoted `ETag` and source root `id` unchanged, and send `PUT /v0/dashboards/{id}/source` with `If-Match` (on `412`, re-read and reconcile). Rename via `PATCH /v0/dashboards/{id}`. Uninstall via `DELETE /v0/dashboards/{id}` (preserves `localStorage`, `SQLite`, and `IndexedDB` by default; pass `?purge_data=true` only when the user explicitly asks to wipe local dashboard data).
 4. Set ordinary inputs with `POST /v0/dashboards/{id}/inputs` and write secrets exclusively with `PUT /v0/dashboards/{id}/secrets/{name}` (responses expose only `is_set`).
 5. Inspect `GET /v0/dashboards/{id}` after async `refresh` or `events` calls. Change entrances or opening modes via `PATCH /v0/dashboards/{id}/settings` only when requested.
 6. For Plus Inbox workflows, manage inboxes via `/v0/inboxes` (`GET`/`POST` and `GET`/`PATCH`/`DELETE /v0/inboxes/{id}`), read or delete messages via `/v0/inboxes/{id}/messages` (`?format=parsed|raw` on `/{seq}`), and bind inboxes to dashboards via `GET` / `PUT /v0/dashboards/{id}/inboxes`. Keep inbox secrets and message contents out of `.bar` source, fixtures, and logs.
