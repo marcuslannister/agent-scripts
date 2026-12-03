@@ -14,12 +14,12 @@ tries="${DISPATCH_TRIES:-10}"
 dialog='Trust this folder|need review|Do you trust|Do you want to proceed'
 
 state() { herdr agent get "$name" 2>/dev/null | jq -r '.result.agent.agent_status // .result.agent_status // "unknown"'; }
-blocked_screen() { # exit 2 with the screen when the agent is blocked or shows a dialog
+blocked_screen() { # exit 2 with the screen when the agent is blocked or shows a dialog; $1 is an extra note
   local st screen
   st=$(state)
   screen=$(herdr pane read "$pane" --source visible 2>/dev/null | rg -v '^\s*$' | tail -n 15)
   if [ "$st" = blocked ] || printf '%s' "$screen" | rg -q "$dialog"; then
-    echo "$name: dialog waits in pane $pane ($st). Ask the user before you answer it:"
+    echo "$name: dialog waits in pane $pane ($st). Ask the user before you answer it:${1:+ $1}"
     printf '%s\n' "$screen"; exit 2
   fi
 }
@@ -29,6 +29,8 @@ if [ "$resend" = 1 ]; then
   name="$1" prompt="$2"
   pane=$(herdr agent get "$name" 2>/dev/null | jq -r '.result.agent.pane_id // empty')
   [ -n "$pane" ] || { echo "$name: no such agent" >&2; exit 1; }
+  # The agent can go back to the eaten prompt after the user answers the dialog: a second prompt would duplicate it.
+  [ "$(state)" = working ] && { echo "$name: already working, so the prompt was not sent again" >&2; echo "$pane"; exit 0; }
 else
   [ $# -ge 3 ] || usage
   name="$1" kind="$2" prompt="$3"; shift 3
@@ -50,7 +52,7 @@ fi
 # Wait until the agent is ready; stop at the first dialog.
 for _ in $(seq "$tries"); do
   blocked_screen
-  [ "$(state)" = idle ] && break
+  case $(state) in idle|done) break ;; esac  # an agent that finished an earlier turn shows done
   sleep "$interval"
 done
 blocked_screen
@@ -60,8 +62,9 @@ herdr agent prompt "$name" "$prompt" >/dev/null || { echo "$name: prompt failed"
 # (`done`), so wait until the agent works.
 for _ in $(seq "$tries"); do
   sleep "$interval"
-  blocked_screen
+  # Test working first: an agent that took the prompt can ask for a tool at once, and that is not an eaten prompt.
   [ "$(state)" = working ] && { echo "$pane"; exit 0; }
+  blocked_screen "The prompt was sent before this dialog. If the screen shows that the agent took it, answer the dialog and do not resend."
 done
 echo "$name: the agent did not start to work on the prompt. Read the screen of pane $pane." >&2
 exit 1
