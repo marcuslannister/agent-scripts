@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (danyuchn c5026c9, matt 58af1d7) and regenerated the selection-preserving skills matrix.
+
 - Global `rules/github.md`: removed the stale Octopool shared-cache and real-token wording, kept `--json <fields>` for compact structured output (with `gh pr diff` and run logs as exceptions) and manual paging instead of `gh api --paginate`. Regenerated `global/AGENTS.codex.md`.
 
 - Refreshed tracked skills and regenerated the selection-preserving skills matrix.

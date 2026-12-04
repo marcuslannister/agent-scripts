@@ -31,7 +31,7 @@
 | `clawsweeper-status` | steipete/agent-scripts | skill | N | N | ~971 |
 | `clickclack` | steipete/agent-scripts | skill | N | N | ~710 |
 | `cloudflare-registrar` | steipete/agent-scripts | skill | N | N | ~372 |
-| `code-review` | mattpocock/skills | skill | N | Y | ~1672 |
+| `code-review` | mattpocock/skills | skill | N | Y | ~1669 |
 | `codebase-design` | mattpocock/skills | skill | N | Y | ~1516 |
 | `codex-debugging` | steipete/agent-scripts | skill | N | N | ~265 |
 | `codex-first` | steipete/agent-scripts | skill | N | N | ~4888 |
@@ -77,7 +77,7 @@
 | `html-plan` | anthropics/claude-plugins-community | skill | N | N | ~2944 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
 | `implement` | mattpocock/skills | skill | N | Y | ~163 |
-| `implement-spec` | mattpocock/skills | skill | N | N | ~708 |
+| `implement-spec` | mattpocock/skills | skill | N | N | ~719 |
 | `improve-claude-md` | humanlayer/skills | skill | N | N | ~2351 |
 | `improve-codebase-architecture` | mattpocock/skills | skill | N | Y | ~1506 |
 | `instruments-profiling` | steipete/agent-scripts | skill | N | N | ~936 |
@@ -178,7 +178,7 @@
 | `rpi` | humanlayer/skills | skill | N | N | ~1339 |
 | `scaffold-exercises` | mattpocock/skills | skill | N | Y | ~897 |
 | `session-viewer` | steipete/agent-scripts | skill | N | N | ~1105 |
-| `setup-matt-pocock-skills` | mattpocock/skills | skill | N | Y | ~1881 |
+| `setup-matt-pocock-skills` | mattpocock/skills | skill | N | Y | ~1895 |
 | `setup-pre-commit` | mattpocock/skills | skill | N | Y | ~564 |
 | `setup-ts-deep-modules` | mattpocock/skills | skill | N | Y | ~1883 |
 | `show-me` | humanlayer/skills | skill | Y | Y | ~816 |
