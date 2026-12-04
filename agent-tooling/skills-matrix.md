@@ -2,9 +2,9 @@
 
 | Availability | Claude | Codex |
 |---|---|---|
-| Total | 9 | 41 |
+| Total | 9 | 42 |
 | Shared | 8 | 8 |
-| Agent-only | 1 | 33 |
+| Agent-only | 1 | 34 |
 
 | Skill | Source | Type | Claude | Codex | ~Tokens |
 |---|---|---|---|---|---|
@@ -174,7 +174,7 @@
 | `reminders` | steipete/agent-scripts | skill | N | N | ~661 |
 | `remote-mac` | steipete/agent-scripts | skill | N | N | ~3094 |
 | `research` | mattpocock/skills | skill | N | Y | ~208 |
-| `retro` | mattpocock/skills | skill | N | N | ~1092 |
+| `retro` | mattpocock/skills | skill | N | Y | ~1092 |
 | `rpi` | humanlayer/skills | skill | N | N | ~1339 |
 | `scaffold-exercises` | mattpocock/skills | skill | N | Y | ~897 |
 | `session-viewer` | steipete/agent-scripts | skill | N | N | ~1105 |
@@ -269,7 +269,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=260 both=8 claude_only=1 codex_only=33 total_claude=9 total_codex=41 -->
+<!-- total=260 both=8 claude_only=1 codex_only=34 total_claude=9 total_codex=42 -->
 
 ## Enable-state
 
@@ -279,8 +279,8 @@ Config truth on this machine, point-in-time (mutable — retoggling a plugin cha
 |---|---|---|
 | Enabled | 1 | 0 |
 | Disabled | 0 | 0 |
-| Always-on | 8 | 41 |
-| Total | 9 | 41 |
+| Always-on | 8 | 42 |
+| Total | 9 | 42 |
 
 ## Repos
 
