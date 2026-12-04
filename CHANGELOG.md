@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Global `rules/github.md`: removed the stale Octopool shared-cache and real-token wording, kept `--json <fields>` for compact structured output (with `gh pr diff` and run logs as exceptions) and manual paging instead of `gh api --paginate`. Regenerated `global/AGENTS.codex.md`.
+
 - Refreshed tracked skills and regenerated the selection-preserving skills matrix.
 
 - `agent-tooling/verify.sh` runs the skill self-tests (`skills/*/scripts/test-*.sh`, `other-skills/marcus/*/test-*.sh`), so CI runs them too; `test-octopool-audit.sh` is macOS only and prints `SKIP` elsewhere. `test-wait-settled.sh` fails when the dialog regex differs between `wait-settled.sh` and `dispatch.sh`. The new `herdr-coordinator/screen-strings.md` lists the screen text that both scripts depend on, and where each string was seen. Both scripts now match the dialog text without case, so the Claude folder-trust option `Yes, I trust this folder` also matches (Claude Code 2.1.335 shows that dialog as `blocked`, so the state check already stopped it). `test-dispatch.sh` and `test-wait-settled.sh` now run under `/bin/bash` 3.2.

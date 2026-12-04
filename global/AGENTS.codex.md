@@ -104,11 +104,8 @@ Example:
 ## GitHub commands
 
 - Use `gh` for GitHub facts. Do not use web search for pull request or issue references.
-- Use `--json <fields>` for every `gh` read. Exception: `gh pr diff` has no JSON output.
-- The shared cache handles machine-readable output.
-- Human-format `gh pr view/list/checks` and `gh run list` bypass the cache. So does bare `gh api graphql`.
-- GraphQL and core requests use the personal token.
-- `gh api --paginate` bypasses the cache and uses the real token. Use it only when you need the full list.
+- Use `--json <fields>` for every `gh` read so output stays structured and compact. Exceptions: `gh pr diff` and run logs (`--log`, `--log-failed`) have no JSON output.
+- Avoid `gh api --paginate`; page manually or ask the user before pulling a full list.
 - For personal repositories, push and write with the repository owner's account. Check the active account before writing.
 
 ## Pull requests
