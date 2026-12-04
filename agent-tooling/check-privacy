@@ -8,14 +8,15 @@
 # --staged skips path globs listed in the repo's .privacy-allow (Git pathspec
 # glob rules: `*` stays in one directory, `**` crosses them). In a merge, only
 # lines that no parent has are checked. Allowed emails: noreply, reserved
-# example domains, git@<host> remotes, and `git config user.email`.
+# example domains, git@<host> remotes, OpenSSH @openssh.com algorithm names,
+# and `git config user.email`.
 # Uses only git, grep -E, awk, and sed; any internal error blocks the commit.
 set -euo pipefail
 
 GITLEAKS=${GITLEAKS:-gitleaks}
 HOME_RE='(^|[^A-Za-z0-9._~-])/(Users|home)/[A-Za-z0-9][A-Za-z0-9._-]*'
 EMAIL_RE='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
-ALLOW_EMAIL_RE='noreply|^git@|@([a-z0-9-]+\.)*example\.(com|org|net)$|\.(invalid|test|example|localhost)$'
+ALLOW_EMAIL_RE='noreply|^git@|@([a-z0-9-]+\.)*example\.(com|org|net)$|\.(invalid|test|example|localhost)$|@openssh\.com$'
 OWN_EMAIL=$(git config user.email 2>/dev/null | tr '[:upper:]' '[:lower:]' || true)
 
 # Added lines of `git diff --cached <base>`, as path<TAB>line<TAB>text.

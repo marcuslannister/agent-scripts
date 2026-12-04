@@ -56,9 +56,13 @@ add mail.txt "ask $LEAK_MAIL"
 staged fail "a foreign email"
 git reset -q mail.txt; rm mail.txt
 
-add okmail.txt "noreply@anthropic.com 1+x@users.noreply.github.com a@example.com git@github.com:o/r.git $(printf %s "$OWN" | tr a-z A-Z)"
-staged pass "noreply, example, git remote, and own addresses"
+add okmail.txt "noreply@anthropic.com 1+x@users.noreply.github.com a@example.com git@github.com:o/r.git aes128-gcm@openssh.com $(printf %s "$OWN" | tr a-z A-Z)"
+staged pass "noreply, example, git remote, openssh cipher, and own addresses"
 commit okmail
+
+add badssh.txt "a@evil""openssh.com"
+staged fail "a lookalike openssh domain"
+git reset -q badssh.txt; rm badssh.txt
 
 git commit -q --allow-empty -m base
 printf 'old %s\n' "$LEAK_PATH" > legacy.txt; git add legacy.txt; commit legacy

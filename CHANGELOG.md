@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `agent-tooling/check-privacy`: allowlist `@openssh.com` OpenSSH cipher/algorithm names in `ALLOW_EMAIL_RE` so legitimate SSH flags (such as `aes128-gcm@openssh.com`) do not trip `EMAIL_RE`; add pass/fail regression cases in `tests/check-privacy-test.sh`.
+
 - Matrix: enabled `retro` (`mattpocock/skills`) on the Codex surface (Codex `Y`) so Codex and `agy` receive `~/.agents/skills/retro`.
 
 - Refreshed staged third-party skills (danyuchn c5026c9, matt 58af1d7) and regenerated the selection-preserving skills matrix.
