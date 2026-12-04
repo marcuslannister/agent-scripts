@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `global/bin/build-codex-instructions.sh`: strip Claude-Code-only `## Topic rules` and `## Always loaded` sections when building `global/AGENTS.codex.md` (with H1/H2 preservation tests in `global/tests/setup-agent-instructions-test.sh`), and gate Anvil/Kagi MCP tool instructions in `global/rules/tooling.md` and `global/rules/web.md` on runtime availability. Regenerated `global/AGENTS.codex.md`.
+
 - `agent-tooling/check-privacy`: allowlist `@openssh.com` OpenSSH cipher/algorithm names in `ALLOW_EMAIL_RE` so legitimate SSH flags (such as `aes128-gcm@openssh.com`) do not trip `EMAIL_RE`; add pass/fail regression cases in `tests/check-privacy-test.sh`.
 
 - Matrix: enabled `retro` (`mattpocock/skills`) on the Codex surface (Codex `Y`) so Codex and `agy` receive `~/.agents/skills/retro`.
