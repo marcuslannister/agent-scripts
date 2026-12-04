@@ -18,25 +18,6 @@ This toolkit shares instructions, skills, and plugins across agent CLIs.
 - When a step does not need my input, continue. Put status notes in the same message as the next action. Stop and ask only when you cannot continue without me, or before a destructive action.
 - Before you report a task that edited files as complete, review your diff. Mark each statement that you could not confirm, and say where you looked.
 
-## Topic rules
-
-Read each matching file before the action. For generated Codex instructions, use the inline section instead.
-
-- [Tools](~/.claude/agent-rules/tooling.md): before searching code, editing files, delegating work, or using tools.
-- [Shell](~/.claude/agent-rules/shell.md): before zsh loops, variables, or functions, `ssh` commands, `curl` TLS tests, or `stat`, and after a hook blocks a command.
-- [Web](~/.claude/agent-rules/web.md): before web research or reading a web page.
-- [Git](~/.claude/agent-rules/git.md): before Git operations, repository moves, file deletion, publishing, or releases.
-- [GitHub](~/.claude/agent-rules/github.md): before GitHub, CI, shipping, release, or changelog work.
-- [Secrets](~/.claude/agent-rules/secrets.md): before handling secrets, tokens, API keys, or environment variables.
-- [Artifacts](~/.claude/agent-rules/artifacts.md): before writing or editing files, commit messages, or generated artifacts.
-
-## Always loaded
-
-Claude Code loads every file in `~/.claude/rules/` at startup, so topic rules live in `~/.claude/agent-rules/` and load only when read. These two apply to almost every reply, so Claude Code imports them:
-
-@~/.claude/agent-rules/english.md
-
-@~/.claude/agent-rules/tooling.md
 
 # Artifact privacy and paths
 
@@ -198,6 +179,8 @@ When Anvil is reachable, a hook blocks commands that only read Git state, and pl
 
 ## Edit files
 
+When `mcp__anvil-emacs-eval__` tools are exposed in the current runtime, use them as below; otherwise use the runtime's built-in file edit tools.
+
 - Three or more edits in one file: use `mcp__anvil-emacs-eval__file-batch`. Do not make separate calls for one logical edit.
 - Otherwise use `file-replace-string`, `file-replace-regexp`, `file-insert-at-line`, `file-delete-lines`, or `file-append` under the same prefix. Built-in `Edit` is also allowed for small changes.
 - Avoid repeated full-file reads and repeated elisp patterns. When you see one of these patterns during a task, change to a targeted tool immediately.
@@ -212,6 +195,8 @@ When Anvil is reachable, a hook blocks commands that only read Git state, and pl
 - In Claude Code, run each parallel or lasting job as a separate harness task with `run_in_background: true`, one task for each target. Never detach lasting work with `&`. Run quick commands in the foreground.
 
 # Web research
+
+Use these tools when Kagi (`kagi_search_fetch`, `kagi_extract`) or Anvil (`http-fetch`) MCP servers are exposed in the current runtime; otherwise use the runtime's built-in web search and fetch tools.
 
 - Search with `kagi_search_fetch` and keep `extract_count` at 0, then read the pages you need one at a time. Inline page text can exceed the result limit.
 - Read a page with `http-fetch` (under `mcp__anvil-emacs-eval__`) and `selector="p"`. A `selector` that matches nothing returns the whole page body, so check `extract-miss` in the result.

@@ -172,6 +172,40 @@ grep -F "preserving foreign symlink: $HOME_DIR/.codex/AGENTS.md" "$TMP_ROOT/dang
 # The tracked artifact in this repository must match its sources.
 "$REPO_ROOT/bin/build-codex-instructions.sh" --check >/dev/null
 
+# The generated artifact omits Claude-Code-only pointer/import blocks because
+# every topic rule is already inlined below it.
+if grep -Eq '^## (Topic rules|Always loaded)$|^@~/.claude/agent-rules/' "$REPO_ROOT/AGENTS.codex.md"; then
+  echo "AGENTS.codex.md still contains redundant Topic rules / Always loaded block" >&2
+  exit 1
+fi
+
+# Verify in the fixture that stripping Topic rules / Always loaded preserves
+# preceding text as well as subsequent H2 and H1 sections.
+cat > "$FIXTURE/AGENTS.md" <<'EOF'
+# Global
+keep before
+
+## Topic rules
+- [Tools](~/.claude/agent-rules/tooling.md)
+
+## Keep H2
+after h2
+
+## Always loaded
+@~/.claude/agent-rules/english.md
+
+# Keep H1
+after h1
+EOF
+build >/dev/null
+grep -Fx 'keep before' "$FIXTURE/AGENTS.codex.md" >/dev/null
+grep -Fx 'after h2' "$FIXTURE/AGENTS.codex.md" >/dev/null
+grep -Fx 'after h1' "$FIXTURE/AGENTS.codex.md" >/dev/null
+if grep -Eq '^## (Topic rules|Always loaded)$|^@~/.claude/agent-rules/' "$FIXTURE/AGENTS.codex.md"; then
+  echo "fixture AGENTS.codex.md failed to strip Topic rules / Always loaded" >&2
+  exit 1
+fi
+
 # Every topic link must be home-relative. A repo-relative link resolves against
 # the agent's cwd, so it silently breaks in every project except this one.
 links="$(rg -o --replace '$1' '^- \[[^]]+\]\(([^)]+)\)' "$REPO_ROOT/AGENTS.md")"

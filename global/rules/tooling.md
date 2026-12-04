@@ -21,6 +21,8 @@ When Anvil is reachable, a hook blocks commands that only read Git state, and pl
 
 ## Edit files
 
+When `mcp__anvil-emacs-eval__` tools are exposed in the current runtime, use them as below; otherwise use the runtime's built-in file edit tools.
+
 - Three or more edits in one file: use `mcp__anvil-emacs-eval__file-batch`. Do not make separate calls for one logical edit.
 - Otherwise use `file-replace-string`, `file-replace-regexp`, `file-insert-at-line`, `file-delete-lines`, or `file-append` under the same prefix. Built-in `Edit` is also allowed for small changes.
 - Avoid repeated full-file reads and repeated elisp patterns. When you see one of these patterns during a task, change to a targeted tool immediately.
