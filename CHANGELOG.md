@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `github.md`: after a push, list CI runs again at 30 s, 60 s, then 120 s and match the head SHA, because a filtered `gh run list` can lag. Regenerated `global/AGENTS.codex.md`.
+
 - `global/bin/build-codex-instructions.sh`: strip Claude-Code-only `## Topic rules` and `## Always loaded` sections when building `global/AGENTS.codex.md` (with H1/H2 preservation tests in `global/tests/setup-agent-instructions-test.sh`), and gate Anvil/Kagi MCP tool instructions in `global/rules/tooling.md` and `global/rules/web.md` on runtime availability. Regenerated `global/AGENTS.codex.md`.
 
 - `agent-tooling/check-privacy`: allowlist `@openssh.com` OpenSSH cipher/algorithm names in `ALLOW_EMAIL_RE` so legitimate SSH flags (such as `aes128-gcm@openssh.com`) do not trip `EMAIL_RE`; add pass/fail regression cases in `tests/check-privacy-test.sh`.

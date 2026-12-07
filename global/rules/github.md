@@ -22,6 +22,7 @@
 - If an issue is fixed on `main` with proof, comment with the proof and commit or PR. Then close it.
 - `fix ci` authorizes pull, commit, and push. Use `gh run list/view --json ...`.
 - Fix and rerun until CI passes. Increase the wait between status checks.
+- After a push, list the runs again at 30 s, 60 s, then 120 s, and match the head SHA of your commit. A filtered `gh run list` can lag, so an empty or old list does not show that CI did not run.
 
 ## Shipping and releases
 
