@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `github.md`: removed the two rules that wait for CI after a push (the retry schedule, and the separate command for the CI wait), because most repos have no CI. Regenerated `global/AGENTS.codex.md`.
+
 - `github.md`: after a push, list CI runs again at 30 s, 60 s, then 120 s and match the head SHA, because a filtered `gh run list` can lag. Regenerated `global/AGENTS.codex.md`.
 
 - `global/bin/build-codex-instructions.sh`: strip Claude-Code-only `## Topic rules` and `## Always loaded` sections when building `global/AGENTS.codex.md` (with H1/H2 preservation tests in `global/tests/setup-agent-instructions-test.sh`), and gate Anvil/Kagi MCP tool instructions in `global/rules/tooling.md` and `global/rules/web.md` on runtime availability. Regenerated `global/AGENTS.codex.md`.
