@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (anthropics c82f95b, herdrdev fc0f99a, matt 3e16bfa) and regenerated the selection-preserving skills matrix.
+
 - `github.md`: removed the two rules that wait for CI after a push (the retry schedule, and the separate command for the CI wait), because most repos have no CI. Regenerated `global/AGENTS.codex.md`.
 
 - `github.md`: after a push, list CI runs again at 30 s, 60 s, then 120 s and match the head SHA, because a filtered `gh run list` can lag. Regenerated `global/AGENTS.codex.md`.
