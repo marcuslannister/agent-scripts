@@ -6,7 +6,7 @@ status: accepted
 
 This ADR supersedes the own-skills part of ADR-0013. The global rules stay in `global/`.
 
-The own skills (`anvil-advanced-ops`, `architect`, `context-audit`, `herdr-coordinator`) moved from `global/skills/` to `other-skills/marcus/`. The skills matrix now selects them, and distribute copies them with markers, like every other staged skill. `global/bin/install-skills.sh` and its test are deleted, and `update-all.sh` and `update-local.sh` lost their best-effort "own skills" step.
+The own skills (`anvil-advanced-ops`, `architect` (removed, see ADR-0015), `context-audit`, `herdr-coordinator`) moved from `global/skills/` to `other-skills/marcus/`. The skills matrix now selects them, and distribute copies them with markers, like every other staged skill. `global/bin/install-skills.sh` and its test are deleted, and `update-all.sh` and `update-local.sh` lost their best-effort "own skills" step.
 
 Reason: `install-skills.sh` wrote unmarked copies, so every sync warned about them, and a second copy path did the same job as distribute.
 

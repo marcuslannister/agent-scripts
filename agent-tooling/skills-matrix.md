@@ -13,7 +13,6 @@
 | `aihot` | KKKKhazix/khazix-skills | skill | N | N | ~459 |
 | `algorithmic-art` | anthropics/skills | skill | N | N | ~4933 |
 | `anvil-advanced-ops` | marcus | skill | Y | Y | ~1428 |
-| `architect` | marcus | skill | Y | Y | ~1454 |
 | `asd-ste100-skill` | danyuchn/asd-ste100-skill | skill | Y | Y | ~4122 |
 | `ask-matt` | mattpocock/skills | skill | N | Y | ~3151 |
 | `autoreview` | steipete/agent-scripts | skill | N | N | ~4308 |

@@ -1,6 +1,6 @@
 ---
 name: herdr-coordinator
-description: "Make this session the coordinator (Method B), not an implementer. Analyze the work, split it into tasks by coupling and size, decide which tasks can run in parallel, and choose an agent for each task with the assignment rules (Claude Opus for UI design and frontend code, Sonnet for other code, verification, and research). Start each worker in a new Herdr tab, wait until it is really done, review the result with a review skill and a Codex Astra bug reviewer, pass information between agents, and report to the user. Use only when the user explicitly invokes herdr-coordinator."
+description: "Make this session the coordinator (Method B), not an implementer. Analyze the work, split it into tasks by coupling and size, decide which tasks can run in parallel, and choose an agent for each task: ask the user once for each role in a session, with the default table (Claude Opus for UI design and frontend code, Sonnet for other code, verification, and research) and the account default as options. Start each worker in a new Herdr tab, wait until it is really done, review the result with a review skill and a bug reviewer from another vendor (Codex or Pi), pass information between agents, and report to the user. Use only when the user explicitly invokes herdr-coordinator."
 disable-model-invocation: true
 ---
 
@@ -20,13 +20,13 @@ Design background: `~/Projects/home/docs/research/herdr-multi-agent-roles.md` ("
 2. Use the Herdr CLI to create tabs and to start and inspect agents (`herdr tab create`, `herdr agent start / list / get / read / prompt`). If you are not sure of an argument, read `herdr <command> --help` first. Do not guess. Do not run bare `herdr`, because it opens the TUI.
 3. Read your own section in [Agents](#agents). Learn how your host tells you that a background command ended.
 4. The folder of this skill (`~/.claude/skills/herdr-coordinator/` or `~/.agents/skills/herdr-coordinator/`) has two scripts: `dispatch.sh` starts a worker (step 5), and `wait-settled.sh` is the monitor (step 6).
-5. Planning is your own job. The coordinator runs as Claude Code on Fable at high effort: `claude --model fable --effort high`. If Fable is not usable (for example "out of usage credits"), use Opus at the same effort: `claude --model opus --effort high`. If this session runs on another model, tell the user once, and continue.
+5. Planning is your own job. The user starts this session on the model of their choice, and this skill pins none. Note your own model and effort: step 3 orders the model options by it, and a handover (step 8) starts the new coordinator on it.
 
 ## 1. Understand the work
 
 Read the request and the plan that it points to, until you can split the work: the goal, the scope, the interfaces, the acceptance criteria, the dependencies, and the risks. Read code and long documents only to the module level (`eza`, `rg`, headings). Learn which modules, interfaces, and tests each part touches. Do not read all of it. Put what the workers must read in the "Required reading" of the record. Do not read it for them first, or the same material uses context in two places. For a previous phase or related coordination record, read only the decision table and the status. For old summaries, read only the coordinator summary.
 
-Small lookups (paths, symbols, call sites, tests) go to the `Explore` subagent, not to a Herdr tab. A tab starts a full interactive agent, which is too heavy for a lookup. Ask Explore for paths and evidence, not full files.
+Do small lookups (paths, symbols, call sites, tests) yourself, not in a Herdr tab: a tab starts a full interactive agent, which is too heavy for a lookup. Print only paths and line numbers (`rg -l`, `rg -n ... | head`, `fd`), and do not read whole files. If the split needs more than about 3 lookups, or a file read, make it a research task. Reason: each line that you read stays in your context until the session ends.
 
 Look at the current state: does `herdr agent list` show other agents in the same checkout, and does `git status` show changes that are not yours? Ask the questions that change the split now. When the user sends a screenshot, ask whether it shows the current state or the target, and name the surface that it shows (for example tray, panel, or widget). A target read as the current state sends the work to the wrong place. If the plan is not detailed enough, and a split needs a large read of code, make an exploration the first read-only task. Its result must fit on one screen: module boundaries, interfaces, risks, and a proposed split. Do not do the read yourself.
 
@@ -52,17 +52,39 @@ Use the first rule that applies:
 
 1. The user gave a kind, model, or effort for this task: use it.
 2. The user gave one for all the work (for example "all Opus" or "all Codex this time"): use it.
-3. Otherwise, use the default assignment. Take the first match from the top:
-   - **Verification goes to Sonnet**: `--kind claude`, with `--model sonnet --effort xhigh` in the start arguments. Verification is work that needs a real run: run the application, take screenshots, E2E, tests on a device.
-   - **Research goes to Sonnet**: `--kind claude`, with `--model sonnet --effort xhigh` in the start arguments. Research is a task that opens web pages, fetches documents, or reads many sources.
-   - **UI design and frontend code go to Claude Opus**: `--kind claude`, with `--model opus --effort xhigh` in the start arguments.
-   - **All other work goes to Sonnet**: `--kind claude`, with `--model sonnet --effort xhigh` in the start arguments. This includes the backend, scripts, and CI.
+3. Otherwise, use the answer for the role of the task. The roles are verification, research, frontend, other, and reviewer (step 7). Take the first match from the top:
+   - **Verification**: work that needs a real run: run the application, take screenshots, E2E, tests on a device.
+   - **Research**: a task that opens web pages, fetches documents, or reads many sources.
+   - **Frontend**: UI design and frontend code (see below).
+   - **Other**: all other work. This includes the backend, scripts, and CI.
 
-Pass the model and the effort explicitly for each kind, so that a worker does not depend on the settings of the machine.
+Ask the user once for each role in a session, at the first task of that role. When the split has tasks of more than one role, ask for all of them in one question. Give two options:
 
-Code review is not a task in this table. Step 7 sets it: Codex Astra at medium effort. All code comes from Claude workers, so the review comes from a second vendor. Check the valid Codex model names with `codex debug models | jq -r '.models[].slug'`. The full output is about 800 KB.
+- **The table value** below.
+- **The account default**: `--kind claude` with no `--model` and no `--effort`. The worker uses the model of the account, for example a model behind a gateway.
 
-The kind of the coordinator (Claude Code or Codex) does not change the kind of the workers.
+If your own model is not Claude, put the account default first. Otherwise, put the table value first. For the reviewer role, always put the table value first, because the review must come from another vendor when possible (step 7). The user can also answer in words, as `<kind> <model> [effort]` (for example "pi gpt-6.2-astra"). Turn the answer into start arguments with the kind table below. If it gives no effort, use the effort of the table value. Write each answer in the decision table: the role, the kind, and the start arguments. Later tasks of that role use it, and you do not ask again. After a compaction or a handover, the decision table is the source: ask again only for a role that is not there.
+
+| Role | Table value |
+| --- | --- |
+| Verification, research, other | `--kind claude`, `--model sonnet --effort xhigh` |
+| Frontend | `--kind claude`, `--model opus --effort xhigh` |
+| Reviewer | `--kind codex`, `-m gpt-6.2-astra -c model_reasoning_effort=medium` |
+
+Kinds and their start arguments:
+
+| Kind | Model and effort | Example | Model list |
+| --- | --- | --- | --- |
+| `claude` | `--model <alias or id> --effort <level>` | `--model sonnet --effort xhigh` | the aliases `opus`, `sonnet`, `haiku`, `fable` |
+| `codex` | `-m <model> -c model_reasoning_effort=<level>` | `-m gpt-6.2-astra -c model_reasoning_effort=medium` | `codex debug models \| jq -r '.models[].slug'` (the full output is about 800 KB) |
+| `pi` | `--model <provider>/<id> --thinking <level>` | `--model openai-codex/gpt-6.2-astra --thinking medium` | `pi --list-models <search>` |
+| `agy` | `--model <id>`; the ID holds the effort, and agy ignores `--effort` for it | `--model gemini-4-neon-high` | `agy models` |
+
+Pass the model and the effort explicitly, except for the account default, so that a worker does not depend on the settings of the machine.
+
+Pi on Windows (Herdr 0.9.5): the first prompt can stay in the input box, and `dispatch.sh` exits 1. Send `herdr pane send-keys <pane id> Enter`, and check that the agent shows `working`.
+
+Apart from the order of the options, the kind and model of the coordinator do not change the kind of the workers.
 
 What is frontend:
 
@@ -71,7 +93,7 @@ What is frontend:
 
 An exploration task that reads code for the split (step 1) is not research. Classify it by what it explores: frontend or other.
 
-If the work changes the frontend and the backend, split it at the interface. Sonnet does the backend and the interface first. After you accept it, Opus does the frontend from the real interface (step 2: dispatch B after you accept A). If the change is too small to split, give all of it to the side where most of the change is.
+If the work changes the frontend and the backend, split it at the interface. The "other" role does the backend and the interface first. After you accept it, the "frontend" role does the frontend from the real interface (step 2: dispatch B after you accept A). If the change is too small to split, give all of it to the side where most of the change is.
 
 If a worker may open its own helper tabs, use this step to set their kind in the shared constraints. If the selected kind is not in `herdr agent start --help`, or its usage limit is reached, ask the user. Do not change to another kind yourself.
 
@@ -124,6 +146,7 @@ For each task that can start:
    - Exit 1: a Herdr error, or the agent did not start to work on the prompt. Read the message and the screen, and do not start a second agent with the same name.
 4. The prompt has only some sentences: which task, which sections of `brief.md` and `tasks/<agent name>.md` to read, continue until the done criteria are met without a wait for confirmation, and reply as the deliverable says at the end. Give the round number in words (for example "this is round 1"), and keep the round of each task in `status.md`. Do not put a filled-in RESULT line in the prompt. Add the changes since you wrote the record (for example "Task D is done in <commit>, and all tests pass again"). Do not add `--wait`.
 5. After the prompt is sent, start the monitor and update `status.md`.
+6. About one minute later, read the screen once (`herdr agent read <name> --source recent-unwrapped --lines 15`). A worker that cannot use its model stops at once with an error, for example HTTP 403, `Not logged in`, `No API key found`, or `model is not supported`. Herdr then shows it as `done` or `idle`, and the monitor ends only after 10 minutes (exit 5). On such an error, stop the monitor. For a reviewer, go to the next kind (step 7). For other roles, ask the user.
 
 Name each agent `<work>-<task>` (for example `refactor-p3-http`), so that `herdr agent list` keeps it apart from the agents of other projects. A coordinator that you start, for example at a context handoff, gets the tab label `[coord] <goal>` and the agent name `coord-<goal>` (for example `coord-refactor-p3`), so that the user finds it at once. `<goal>` is the short goal of the new session, as in step 3 of `handoff.md`. Herdr agent names allow only lowercase letters, digits, `-`, and `_`.
 
@@ -160,16 +183,24 @@ awk '/^## Coordinator summary \(<agent name>\)/{f=1; print; next} f && /^## /{ex
 
 Read the terminal only when the monitor reports blocked, timeout, agent gone, or idle with no result (exit 5), or when there is no summary, and limit the lines (`herdr agent read <name> --source recent-unwrapped --lines 30`). In the full summary, read only the section that you need: when the summary and the evidence do not agree, or when you need the details of an unverified item or of an item for the coordinator. For details that the next task needs, give that task the path and section, and let it read them.
 
-A task with code changes gets a review in two parts. Both use the base revision from the task file. Give each reviewer the verified facts about the environment (probe output, API shapes, tool versions), not only the diff, so it does not report guesses as findings. Also give it the nearest `AGENTS.md` of each changed folder as the coding standard. Reason: a folder rule (for example a cost rule for hooks) applies to the diff also when the task file does not name it. This is the same rule as step 5 of `/architect`. Keep the two skills the same.
+A task with code changes gets a review in two parts. Both use the base revision from the task file. Give each reviewer the verified facts about the environment (probe output, API shapes, tool versions), not only the diff, so it does not report guesses as findings. Also give it the nearest `AGENTS.md` of each changed folder as the coding standard. Reason: a folder rule (for example a cost rule for hooks) applies to the diff also when the task file does not name it.
 
 - **Second review, chosen by size**: if the diff has fewer than about 200 changed lines in one module, run the `ponytail:ponytail-review` skill on it. Otherwise, run the `mattpocock-skills:code-review` skill. Use the base revision as the fixed point and the task file as the spec.
-- **Bugs, regressions, and security, on every diff of 40 changed lines or more**: dispatch the review to Codex in a new tab as a read-only task (step 5): `--kind codex`, with `-m gpt-6.2-astra -c model_reasoning_effort=medium` in the start arguments. First write the diff to the record with `git diff <base>...HEAD -- . > <record>/evidence/<agent name>.diff`, from the repository root, and give the reviewer that path. Its report goes to a fixed path and starts with a summary: the conclusion, then one line for each finding (number, severity, location). If the Codex usage limit is reached, give the diff file to the `reviewer` subagent instead, and write this in the decision table. The subagent cannot run `git`, because a hook blocks Git reads, so it needs the file. Below 40 changed lines, read the full diff yourself instead, and write this in the decision table.
+- **Bugs, regressions, and security, on every diff of 40 changed lines or more**: dispatch the review in a new tab as a read-only task (step 5), with the kind and start arguments of the reviewer role (step 3). First write the diff to the record with `git diff <base>...HEAD -- . > <record>/evidence/<agent name>.diff`, from the repository root, and give the reviewer that path. Its report goes to a fixed path and starts with a summary: the conclusion, then one line for each finding (number, severity, location). Below 40 changed lines, read the full diff yourself instead, and write this in the decision table.
 
 Accept or reject each finding with evidence.
 
-Stop rule: after two review rounds on one task (a round is one review and one rework), only a regression blocks. A regression is a case that the base or an accepted commit handled correctly, and the change now breaks. Do not send other findings to rework. Make each one a follow-up issue, and write the decision in the decision table. Reason: in a review of a hand-written parser, each round finds a new corner case, so the loop has no end. Keep this rule the same as step 5 of `/architect`.
+The bug reviewer comes from another vendor than the workers when possible. Reason: a second vendor finds other faults than the vendor that wrote the code. If the reviewer cannot start, or stops at once with an access, authorization, or usage-limit error (for example HTTP 403), do not try the same kind again. Use the next one in this order, skip the ones already tried, and write each change in the decision table:
 
-Time box: a review task asks at most two focus questions. The reviewer can test each one on this machine. The task gives the verified results (test counts, probes), so the reviewer does not run them again. The time box is 20 minutes. When it ends, the reviewer finishes a check that may show a High finding, then reports. The report has a "Not checked" section. Read it. For a risky item (security, data loss, a guard that may fail open), send a second review on that item only. Reason: careful work goes to the risky part, and the rest of the review stays short. Keep this rule the same as step 5 of `/architect`.
+1. Codex: `--kind codex`, `-m gpt-6.2-astra -c model_reasoning_effort=medium`.
+2. Pi with the same model: `--kind pi`, `--model openai-codex/gpt-6.2-astra --thinking medium`.
+3. The account default. The report to the user then says "same-vendor review" and gives the reason, for example "Codex was blocked (HTTP 403)".
+
+This is the one case where you change the kind without a question to the user.
+
+Stop rule: after two review rounds on one task (a round is one review and one rework), only a regression blocks. A regression is a case that the base or an accepted commit handled correctly, and the change now breaks. Do not send other findings to rework. Make each one a follow-up issue, and write the decision in the decision table. Reason: in a review of a hand-written parser, each round finds a new corner case, so the loop has no end.
+
+Time box: a review task asks at most two focus questions. The reviewer can test each one on this machine. The task gives the verified results (test counts, probes), so the reviewer does not run them again. The time box is 20 minutes. When it ends, the reviewer finishes a check that may show a High finding, then reports. The report has a "Not checked" section. Read it. For a risky item (security, data loss, a guard that may fail open), send a second review on that item only. Reason: careful work goes to the risky part, and the rest of the review stays short.
 
 Check:
 
@@ -200,7 +231,7 @@ Context only grows. A record on disk does not remove old history from it. Thus, 
 
 1. Update `status.md`. Write `handover.md`, 20 lines at most: what you wait for, the next step, and the judgments and spoken user decisions that are not yet in the record.
 2. Kill the monitors that this session started (`pkill -f "wait-settled.sh <agent name>"`). If they stay, they wake this session when they end, and two coordinators act.
-3. Open a new tab in the current workspace, and start an agent of your own kind. A Claude Code coordinator always starts the new one on Opus: `--model opus --effort high`. This avoids a Fable failure in the middle of the work. Give the tab the label `[coord] <goal>` and the agent the name `coord-<goal>`, as in [step 5](#5-dispatch). The prompt invokes this skill explicitly (`/herdr-coordinator` in Claude Code, `$herdr-coordinator` in Codex), followed by: "Take over the coordination in tmp/<date>-<work>/: recover as in step 8, then continue."
+3. Open a new tab in the current workspace, and start an agent of your own kind, with your own model and effort (no `--model` if you run on the account default). Give the tab the label `[coord] <goal>` and the agent the name `coord-<goal>`, as in [step 5](#5-dispatch). The prompt invokes this skill explicitly (`/herdr-coordinator` in Claude Code, `$herdr-coordinator` in Codex), followed by: "Take over the coordination in tmp/<date>-<work>/: recover as in step 8, then continue."
 4. Tell the user which tab took over. This session then stops: it does not dispatch, and it does not reply to agents.
 
 If the user wants a `/compact` in place, do it. After the compaction, also start with the recovery steps above.

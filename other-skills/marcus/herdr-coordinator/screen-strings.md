@@ -14,7 +14,7 @@ The match ignores case (`rg -i`). A dialog that Herdr shows as `blocked` needs n
 | `Do you want to proceed` | `Do you want to proceed?` (permission) | Claude Code 2.1.335 | `blocked` | live |
 | `Trust this folder` | `Quick safety check: Is this a project you created or one you trust? …`, options `❯ No, exit` (selected) and `Yes, I trust this folder`; matches only when case is ignored | Claude Code 2.1.335 | `blocked` | live |
 | `Trust this folder` | `Trust this folder? Codex can read, edit, and run files here, …` | Codex 0.173.0 | not seen | binary only |
-| `Do you trust` | none known | — | not seen | no source: not in the Claude Code 2.1.335 or Codex 0.173.0 binary, in any case |
+| `Do you trust` | `Do you trust the contents of this project?`, options `> Yes, I trust this folder` and `No, exit` (2026-12-06) | agy 1.5.25 | `blocked` | live |
 
 Dialogs that the pattern does not match:
 

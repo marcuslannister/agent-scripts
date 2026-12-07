@@ -8,7 +8,7 @@ The global rules, the generated Codex file, the pointer setup scripts and their 
 
 Reason: a Windows PC must not clone the private `home` repo. This repo is public and is already on every PC, so a PC that has this repo has the rules and the own skills.
 
-Layout in `global/`, the same as `home` had: `AGENTS.md`, `AGENTS.codex.md`, `rules/`, `skills/` (`anvil-advanced-ops`, `architect`, `herdr-coordinator`), `bin/`, and `tests/`. One folder, not the repo root, because the upstream root has `AGENTS.MD` (ADR-0008 excludes it), and a root `AGENTS.md` would clash with it on a file system that ignores case. A folder also keeps the root an upstream mirror plus local tooling.
+Layout in `global/`, the same as `home` had: `AGENTS.md`, `AGENTS.codex.md`, `rules/`, `skills/` (`anvil-advanced-ops`, `architect` (removed, see ADR-0015), `herdr-coordinator`), `bin/`, and `tests/`. One folder, not the repo root, because the upstream root has `AGENTS.MD` (ADR-0008 excludes it), and a root `AGENTS.md` would clash with it on a file system that ignores case. A folder also keeps the root an upstream mirror plus local tooling.
 
 ## Decisions
 

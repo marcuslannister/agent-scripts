@@ -47,7 +47,7 @@ the thing it removed still works by hand (`/name`, a project config).
 ### Subagents
 
 Remove the subagents with no calls in 90 days. Keep the ones a skill
-names (`Explore`, `implementer`, `reviewer` for `/architect`).
+names.
 Claude Code: `~/.claude/agents/`; 783 → 135 tokens on 2026-11-20.
 
 ### Skills
