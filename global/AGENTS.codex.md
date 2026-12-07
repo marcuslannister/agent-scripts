@@ -109,6 +109,7 @@ Example:
 
 - Only the user can start `ship`, by asking in the current task. Task completion does not authorize shipping.
 - `ship` means: update the changelog, make grouped commits, push, then pull. Then check CI with `gh run list --commit "$(git rev-list -1 HEAD)" --json name,status,conclusion`, and report "shipped" only when every run is green. Report a run that is still in progress or failed by name. A short SHA lists no runs.
+- Before each push to the default branch, check its last CI: `gh run list --branch <default> --limit 5 --json name,conclusion,headSha`. If a run is red, push only the fix for it, or name the red run and ask the user. Reason: each push on a red branch adds one more red run, and one bug once cost 3. A runner fault (for example "job was not acquired") does not block: rerun it with `gh run rerun <id> --failed`.
 - Publish a version or artifact only after an explicit `release` or `publish` request. A tag or push is not a release.
 - Before finishing a release, check that the docs and notes contain the current changelog. Fix missing or stale content.
 - Match the existing changelog style. Prefer one-line bullets. Do not wrap prose manually. Thank `@login` for user-visible work by other people. Do not thank the repository owner for their own changes.

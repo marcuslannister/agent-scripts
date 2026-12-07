@@ -6,6 +6,7 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `global/rules/github.md`: before a push to the default branch, check its last CI runs; while one is red, push only its fix or ask. A runner fault is rerun, not a block.
 - `global/rules/github.md`: `ship` now checks CI with `gh run list --commit <full sha>` after the push and reports "shipped" only when every run is green (a short SHA lists no runs).
 - Refreshed tracked skills and regenerated the selection-preserving skills matrix.
 
