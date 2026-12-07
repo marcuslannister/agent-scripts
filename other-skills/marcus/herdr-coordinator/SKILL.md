@@ -63,7 +63,7 @@ Ask the user once for each role in a session, at the first task of that role. Wh
 - **The table value** below.
 - **The account default**: `--kind claude` with no `--model` and no `--effort`. The worker uses the model of the account, for example a model behind a gateway.
 
-If your own model is not Claude, put the account default first. Otherwise, put the table value first. For the reviewer role, always put the table value first, because the review must come from another vendor when possible (step 7). The user can also answer in words, as `<kind> <model> [effort]` (for example "pi gpt-6.2-astra"). Turn the answer into start arguments with the kind table below. If it gives no effort, use the effort of the table value. Write each answer in the decision table: the role, the kind, and the start arguments. Later tasks of that role use it, and you do not ask again. After a compaction or a handover, the decision table is the source: ask again only for a role that is not there.
+If your own model is not Claude, put the account default first. Otherwise, put the table value first. For the reviewer role, always put the table value first, because the review must come from another vendor when possible (step 7). The user can also answer in words, as `<kind> <model> [effort]` (for example "pi gpt-6.2-astra"). Turn the answer into start arguments with the kind table below. If it gives no effort, use the effort of the table value. Write each answer in the decision table: the role, the kind, and the start arguments, with the permission flag. Later tasks of that role use it, and you do not ask again. After a compaction or a handover, the decision table is the source: ask again only for a role that is not there.
 
 | Role | Table value |
 | --- | --- |
@@ -73,12 +73,14 @@ If your own model is not Claude, put the account default first. Otherwise, put t
 
 Kinds and their start arguments:
 
-| Kind | Model and effort | Example | Model list |
-| --- | --- | --- | --- |
-| `claude` | `--model <alias or id> --effort <level>` | `--model sonnet --effort xhigh` | the aliases `opus`, `sonnet`, `haiku`, `fable` |
-| `codex` | `-m <model> -c model_reasoning_effort=<level>` | `-m gpt-6.2-astra -c model_reasoning_effort=medium` | `codex debug models \| jq -r '.models[].slug'` (the full output is about 800 KB) |
-| `pi` | `--model <provider>/<id> --thinking <level>` | `--model openai-codex/gpt-6.2-astra --thinking medium` | `pi --list-models <search>` |
-| `agy` | `--model <id>`; the ID holds the effort, and agy ignores `--effort` for it | `--model gemini-4-neon-high` | `agy models` |
+| Kind | Model and effort | Example | Model list | Permission flag |
+| --- | --- | --- | --- | --- |
+| `claude` | `--model <alias or id> --effort <level>` | `--model sonnet --effort xhigh` | the aliases `opus`, `sonnet`, `haiku`, `fable` | `--permission-mode bypassPermissions` |
+| `codex` | `-m <model> -c model_reasoning_effort=<level>` | `-m gpt-6.2-astra -c model_reasoning_effort=medium` | `codex debug models \| jq -r '.models[].slug'` (the full output is about 800 KB) | `--dangerously-bypass-approvals-and-sandbox` |
+| `pi` | `--model <provider>/<id> --thinking <level>` | `--model openai-codex/gpt-6.2-astra --thinking medium` | `pi --list-models <search>` | `--approve` (Pi asks no tool permissions; this trusts the project files) |
+| `agy` | `--model <id>`; the ID holds the effort, and agy ignores `--effort` for it | `--model gemini-4-neon-high` | `agy models` | `--dangerously-skip-permissions` |
+
+Add the permission flag of the kind to the start arguments of every worker, the account default and reviewers included. Reason: a permission prompt stops a worker until you see it, and the user decided that workers run without prompts. The coordinator keeps its own permission mode. A folder trust dialog can still open: handle it as in step 5.
 
 Pass the model and the effort explicitly, except for the account default, so that a worker does not depend on the settings of the machine.
 
@@ -194,7 +196,9 @@ The bug reviewer comes from another vendor than the workers when possible. Reaso
 
 1. Codex: `--kind codex`, `-m gpt-6.2-astra -c model_reasoning_effort=medium`.
 2. Pi with the same model: `--kind pi`, `--model openai-codex/gpt-6.2-astra --thinking medium`.
-3. The account default. The report to the user then says "same-vendor review" and gives the reason, for example "Codex was blocked (HTTP 403)".
+3. The account default.
+
+When the reviewer and the workers use the same vendor, for any reason (a fallback, or the user chose it), the report to the user says "same-vendor review" and gives the reason, for example "Codex was blocked (HTTP 403)" or "chosen by the user".
 
 This is the one case where you change the kind without a question to the user.
 

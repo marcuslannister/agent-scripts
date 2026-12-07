@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `herdr-coordinator`: every worker starts with the permission flag of its kind (`claude --permission-mode bypassPermissions`, `codex --dangerously-bypass-approvals-and-sandbox`, `pi --approve`, `agy --dangerously-skip-permissions`), the account default and reviewers included, because a permission prompt stops a worker until the coordinator sees it. The report says "same-vendor review" whenever the reviewer and the workers use the same vendor, also when the user chose it. Found in a run on a Gemini gateway account.
+
 - `global/rules/github.md`: before a push to the default branch, check its last CI runs; while one is red, push only its fix or ask. A runner fault is rerun, not a block.
 - `global/rules/github.md`: `ship` now checks CI with `gh run list --commit <full sha>` after the push and reports "shipped" only when every run is green (a short SHA lists no runs).
 - Refreshed tracked skills and regenerated the selection-preserving skills matrix.
