@@ -2,8 +2,8 @@
 
 | Availability | Claude | Codex |
 |---|---|---|
-| Total | 9 | 42 |
-| Shared | 8 | 8 |
+| Total | 8 | 41 |
+| Shared | 7 | 7 |
 | Agent-only | 1 | 34 |
 
 | Skill | Source | Type | Claude | Codex | ~Tokens |
@@ -36,7 +36,7 @@
 | `codex-first` | steipete/agent-scripts | skill | N | N | ~4888 |
 | `codex-huge-context` | steipete/agent-scripts | skill | N | N | ~4015 |
 | `codexbar` | steipete/agent-scripts | skill | N | N | ~700 |
-| `context-audit` | marcus | skill | Y | Y | ~1624 |
+| `context-audit` | marcus | skill | Y | Y | ~1610 |
 | `crabbox` | steipete/agent-scripts | skill | N | N | ~2377 |
 | `create-cli` | steipete/agent-scripts | skill | N | N | ~834 |
 | `design-control-loop` | humanlayer/skills | skill | N | N | ~3850 |
@@ -71,7 +71,7 @@
 | `grilling` | mattpocock/skills | skill | N | Y | ~471 |
 | `handoff` | mattpocock/skills | skill | N | Y | ~284 |
 | `herdr` | herdrdev/herdr | skill | Y | Y | ~3792 |
-| `herdr-coordinator` | marcus | skill | Y | Y | ~8268 |
+| `herdr-coordinator` | marcus | skill | Y | Y | ~8959 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
 | `html-plan` | anthropics/claude-plugins-community | skill | N | N | ~2944 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
@@ -268,7 +268,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=260 both=8 claude_only=1 codex_only=34 total_claude=9 total_codex=42 -->
+<!-- total=259 both=7 claude_only=1 codex_only=34 total_claude=8 total_codex=41 -->
 
 ## Enable-state
 
@@ -278,8 +278,8 @@ Config truth on this machine, point-in-time (mutable — retoggling a plugin cha
 |---|---|---|
 | Enabled | 1 | 0 |
 | Disabled | 0 | 0 |
-| Always-on | 8 | 42 |
-| Total | 9 | 42 |
+| Always-on | 7 | 41 |
+| Total | 8 | 41 |
 
 ## Repos
 
