@@ -26,7 +26,7 @@
 ## Shipping and releases
 
 - Only the user can start `ship`, by asking in the current task. Task completion does not authorize shipping.
-- `ship` means: update the changelog, make grouped commits, push, then pull. Report "shipped" only after the push to GitHub.
+- `ship` means: update the changelog, make grouped commits, push, then pull. Then check CI with `gh run list --commit "$(git rev-list -1 HEAD)" --json name,status,conclusion`, and report "shipped" only when every run is green. Report a run that is still in progress or failed by name. A short SHA lists no runs.
 - Publish a version or artifact only after an explicit `release` or `publish` request. A tag or push is not a release.
 - Before finishing a release, check that the docs and notes contain the current changelog. Fix missing or stale content.
 - Match the existing changelog style. Prefer one-line bullets. Do not wrap prose manually. Thank `@login` for user-visible work by other people. Do not thank the repository owner for their own changes.
