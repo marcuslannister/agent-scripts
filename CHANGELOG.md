@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (matt 9169c92) and regenerated the selection-preserving skills matrix.
+
 - `eli5`: move `eli5` to own skills (`other-skills/marcus/eli5/`) with `disable-model-invocation: true` and `agents/openai.yaml` (`policy.allow_implicit_invocation: false`), select it on the Codex surface (`skills-matrix.md`: `Codex = Y`), and drop `claude-community` foreign staging from `sources.json` and `other-skills/claude-community/` while keeping its Claude plugin entry.
 - `sync-skill-surfaces.sh` (`distribute.sh`): add `agent-tooling/manual-only-skills.txt` (`code-review`, `herdr`, `metrix-bar`, matching Claude Code's `skillOverrides`) so distribute injects `disable-model-invocation: true` and `agents/openai.yaml` (`policy.allow_implicit_invocation: false`, preserving `interface:` fields) before hashing and installing, keeping `--check` clean and upstream staging untouched. Covered by `tests/sync-skill-surfaces-test.sh`.
 - `update-plugins.sh`: add `agent-tooling/ponytail-lean-agy-pi.sh` to patch the four `ponytail` helper skills (`ponytail-gain`, `ponytail-help`, `ponytail-debt`, `ponytail-audit`) with `disable-model-invocation: true` in `agy` and Pi after plugin refresh; Codex is left untouched so its plugin hook trust hash stays valid. Covered by `tests/update-plugins-test.sh`.
