@@ -7,6 +7,7 @@ jq() { command jq "$@" | tr -d '\r'; }
 MODULE_DIR="$(cd -- "${BASH_SOURCE[0]%/*}" && pwd)"
 REPO_ROOT="$(cd "$MODULE_DIR/../.." && pwd)"
 MATRIX_PATH="$REPO_ROOT/agent-tooling/skills-matrix.md"
+MANUAL_LIST_PATH="$REPO_ROOT/agent-tooling/manual-only-skills.txt"
 OWNER=skill-matrix
 MODE=reconcile
 JSON_OUTPUT=0
@@ -57,6 +58,7 @@ done
 WORK_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/agent-scripts-distribute-XXXXXX")"
 trap 'topology_release_lock; rm -rf -- "$WORK_ROOT"' EXIT INT TERM
 declare -A COPY_HASH
+declare -A MANUAL_SKILL
 PLAN_TSV="$WORK_ROOT/plan.tsv"
 DRIFT_TSV="$WORK_ROOT/drift.tsv"
 CHANGES_TSV="$WORK_ROOT/changes.tsv"
@@ -188,6 +190,21 @@ while IFS= read -r duplicate; do
   [ -n "$duplicate" ] && append_matrix_error "duplicate skill row in matrix: $duplicate"
 done < <(cut -f1 "$ROWS_TSV" | sort | uniq -d)
 
+if [ -f "$MANUAL_LIST_PATH" ]; then
+  while IFS= read -r raw_line || [ -n "$raw_line" ]; do
+    line="${raw_line%%#*}"
+    line="${line%$'\r'}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    [ -n "$line" ] || continue
+    if [[ ! "$line" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+      append_matrix_error "invalid skill name in manual-only-skills.txt: $line"
+    else
+      MANUAL_SKILL["$line"]=1
+    fi
+  done < "$MANUAL_LIST_PATH"
+fi
+
 if [ "$MATRIX_INVALID" -eq 1 ]; then
   write_result invalid
   exit 2
@@ -237,6 +254,85 @@ resolve_skill() { # skill
   return 1
 }
 
+prepare_manual_skill() { # skill source_path; prints prepared_dir
+  local skill="$1" source_path="$2" prepared="$WORK_ROOT/manual/$skill"
+  local skill_md openai_yaml tmp rc
+  copy_dir_replace "$source_path" "$prepared" || return 1
+
+  skill_md="$prepared/SKILL.md"
+  tmp="$prepared/.SKILL.md.tmp"
+  rc=0
+  awk '
+    BEGIN { cr = "" }
+    {
+      line = $0
+      if (sub(/\r$/, "", line)) cr = "\r"
+      l[NR] = line
+    }
+    NR == 1 && l[1] != "---" { bad = 1 }
+    NR > 1 && !end && l[NR] == "---" { end = NR }
+    !end && l[NR] ~ /^disable-model-invocation:[[:space:]]*true[[:space:]]*$/ { flag = 1 }
+    !end && l[NR] ~ /^disable-model-invocation:[[:space:]]*false[[:space:]]*$/ {
+      l[NR] = "disable-model-invocation: true"
+      replaced = 1
+    }
+    END {
+      if (bad || !end) exit 2
+      if (flag) exit 3
+      for (i = 1; i <= NR; i++) {
+        if (!replaced && i == end) print "disable-model-invocation: true" cr
+        print l[i] cr
+      }
+    }
+  ' "$skill_md" > "$tmp" || rc=$?
+  case "$rc" in
+    0) mv -f "$tmp" "$skill_md" ;;
+    3) rm -f "$tmp" ;;
+    *) rm -f "$tmp"; printf 'manual-only skill %s has invalid SKILL.md frontmatter\n' "$skill" >&2; return 1 ;;
+  esac
+
+  openai_yaml="$prepared/agents/openai.yaml"
+  mkdir -p "$prepared/agents" || return 1
+  if [ ! -f "$openai_yaml" ]; then
+    printf 'policy:\n  allow_implicit_invocation: false\n' > "$openai_yaml" || return 1
+  else
+    tmp="$prepared/agents/.openai.yaml.tmp"
+    rc=0
+    awk '
+      BEGIN { cr = "" }
+      {
+        line = $0
+        if (sub(/\r$/, "", line)) cr = "\r"
+        l[NR] = line
+      }
+      l[NR] ~ /^[[:space:]]*allow_implicit_invocation:[[:space:]]*false[[:space:]]*$/ { has_false = 1 }
+      l[NR] ~ /^[[:space:]]*allow_implicit_invocation:[[:space:]]*true[[:space:]]*$/ {
+        sub(/true[[:space:]]*$/, "false", l[NR])
+        replaced = 1
+      }
+      !policy_line && l[NR] ~ /^policy:[[:space:]]*$/ { policy_line = NR }
+      END {
+        if (has_false) exit 3
+        for (i = 1; i <= NR; i++) {
+          print l[i] cr
+          if (!replaced && policy_line && i == policy_line) print "  allow_implicit_invocation: false" cr
+        }
+        if (!replaced && !policy_line) {
+          print "policy:" cr
+          print "  allow_implicit_invocation: false" cr
+        }
+      }
+    ' "$openai_yaml" > "$tmp" || rc=$?
+    case "$rc" in
+      0) mv -f "$tmp" "$openai_yaml" ;;
+      3) rm -f "$tmp" ;;
+      *) rm -f "$tmp"; printf 'failed to update agents/openai.yaml for manual-only skill %s\n' "$skill" >&2; return 1 ;;
+    esac
+  fi
+
+  printf '%s\n' "$prepared"
+}
+
 CLAUDE_DESIRED="$WORK_ROOT/claude-desired.tsv"
 CODEX_DESIRED="$WORK_ROOT/codex-desired.tsv"
 CLAUDE_SELECTED="$WORK_ROOT/claude-selected.txt"
@@ -269,9 +365,17 @@ while IFS=$'\t' read -r skill claude codex; do
     continue
   fi
   IFS=$'\t' read -r source_id source_path <<< "$resolution"
+  effective_source="$source_path"
+  if [ "${MANUAL_SKILL[$skill]-0}" = 1 ]; then
+    if ! effective_source="$(prepare_manual_skill "$skill" "$source_path" 2> "$WORK_ROOT/manual.err")"; then
+      append_error "$(cat "$WORK_ROOT/manual.err")"
+      printf 'unresolved\t%s\t\t%s\n' "$skill" "$destinations" >> "$PLAN_TSV"
+      continue
+    fi
+  fi
   printf '%s\t%s\t%s\t%s\n' "$source_id" "$skill" "$source_path" "$destinations" >> "$PLAN_TSV"
-  [ "$claude" = Y ] && printf '%s\t%s\t%s\n' "$skill" "$source_id" "$source_path" >> "$CLAUDE_DESIRED"
-  [ "$codex" = Y ] && printf '%s\t%s\t%s\n' "$skill" "$source_id" "$source_path" >> "$CODEX_DESIRED"
+  [ "$claude" = Y ] && printf '%s\t%s\t%s\t%s\n' "$skill" "$source_id" "$source_path" "$effective_source" >> "$CLAUDE_DESIRED"
+  [ "$codex" = Y ] && printf '%s\t%s\t%s\t%s\n' "$skill" "$source_id" "$source_path" "$effective_source" >> "$CODEX_DESIRED"
 done < "$ROWS_TSV"
 
 is_managed_owner() { # owner
@@ -291,8 +395,8 @@ read_marker_owner() { # marker; sets marker_owner
   marker_owner="${marker_owner%$'\r'}"
 }
 
-copy_needs_refresh() { # source destination
-  local source="$1" destination="$2" marker
+copy_needs_refresh() { # marker_source effective_source destination
+  local marker_source="$1" effective_source="$2" destination="$3" marker
   local recorded_source marker_owner stored_hash source_hash copy_hash
   marker="$destination/.agent-scripts-copy"
   [ -d "$destination" ] || return 1
@@ -307,11 +411,11 @@ copy_needs_refresh() { # source destination
   stored_hash="${stored_hash%$'\r'}"
   is_managed_owner "$marker_owner" || return 3
   [ "$marker_owner" = "$OWNER" ] || return 1
-  source_hash="${COPY_HASH[$source]-}"
+  source_hash="${COPY_HASH[$effective_source]-}"
   copy_hash="${COPY_HASH[$destination]-}"
-  [ -n "$source_hash" ] || source_hash="$(compute_copy_hash "$source" 2>/dev/null || true)"
+  [ -n "$source_hash" ] || source_hash="$(compute_copy_hash "$effective_source" 2>/dev/null || true)"
   [ -n "$copy_hash" ] || copy_hash="$(compute_copy_hash "$destination" 2>/dev/null || true)"
-  [ "$recorded_source" = "$source" ] \
+  [ "$recorded_source" = "$marker_source" ] \
     && [ -n "$stored_hash" ] \
     && [ "$stored_hash" = "$source_hash" ] \
     && [ "$stored_hash" = "$copy_hash" ]
@@ -336,12 +440,12 @@ has_drift() { # skill destination
 
 inspect_surface() { # destination root desired_tsv selected_names
   local destination="$1" root="$2" desired="$3" selected="$4"
-  local skill source_id source_path target entry marker marker_owner name skipped_reason
+  local skill source_id source_path effective_source target entry marker marker_owner name skipped_reason
   local dirs=() path hash
   COPY_HASH=()
-  while IFS=$'\t' read -r skill source_id source_path; do
+  while IFS=$'\t' read -r skill source_id source_path effective_source; do
     [ -n "$skill" ] || continue
-    dirs+=("$source_path")
+    dirs+=("$effective_source")
     [ ! -L "$root/$skill" ] && [ -d "$root/$skill" ] && dirs+=("$root/$skill")
   done < "$desired"
   if [ "${#dirs[@]}" -gt 0 ]; then
@@ -349,7 +453,7 @@ inspect_surface() { # destination root desired_tsv selected_names
       COPY_HASH["${path%$'\r'}"]="${hash%$'\r'}"
     done < <(hash_copy_dirs "${dirs[@]}")
   fi
-  while IFS=$'\t' read -r skill source_id source_path; do
+  while IFS=$'\t' read -r skill source_id source_path effective_source; do
     [ -n "$skill" ] || continue
     target="$root/$skill"
     if [ -L "$target" ]; then
@@ -357,7 +461,7 @@ inspect_surface() { # destination root desired_tsv selected_names
       printf '%s\t%s\tsymlink\n' "$skill" "$destination" >> "$SKIPPED_TSV"
       continue
     fi
-    copy_needs_refresh "$source_path" "$target"
+    copy_needs_refresh "$source_path" "$effective_source" "$target"
     refresh_code=$?
     if [ "$refresh_code" -eq 0 ]; then
       continue
@@ -367,7 +471,7 @@ inspect_surface() { # destination root desired_tsv selected_names
           # No marker. A pre-marker copy of this same skill has nothing worth
           # preserving, so plan an install and let install_skill_copy adopt it;
           # anything else on this path is the user's and stays put.
-          if copy_is_adoptable "$source_path" "$target"; then
+          if copy_is_adoptable "$source_path" "$target" || copy_is_adoptable "$effective_source" "$target"; then
             printf '%s\t%s\t%s\tunmarked\tinstall\n' "$source_id" "$skill" "$destination" >> "$DRIFT_TSV"
           else
             append_error "unmarked directory blocks selected skill $skill on $destination: $target"
@@ -429,15 +533,15 @@ fi
 
 apply_surface() { # destination root desired_tsv
   local destination="$1" root="$2" desired="$3"
-  local skill source_id source_path action reason
+  local skill source_id source_path effective_source action reason
   mkdir -p "$root" || { append_error "could not create skill surface: $root"; return; }
-  while IFS=$'\t' read -r skill source_id source_path; do
+  while IFS=$'\t' read -r skill source_id source_path effective_source; do
     [ -n "$skill" ] || continue
     if is_skipped "$skill" "$destination"; then
       continue
     fi
     if has_drift "$skill" "$destination"; then
-      if install_skill_copy "$source_path" "$root/$skill" "$OWNER" "$source_path"; then
+      if install_skill_copy "$effective_source" "$root/$skill" "$OWNER" "$source_path"; then
         printf '%s\t%s\t%s\tinstalled\n' "$source_id" "$skill" "$destination" >> "$CHANGES_TSV"
       else
         append_error "failed to install $skill on $destination"

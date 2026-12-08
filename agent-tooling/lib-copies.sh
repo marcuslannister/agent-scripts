@@ -137,7 +137,9 @@ install_skill_copy() { # source_dir dest_dir owner [marker_source]
   elif [ -e "$dst" ] && [ ! -d "$dst" ]; then
     copy_warn "not a directory or symlink, refusing to replace: $dst"
     return 1
-  elif [ -d "$dst" ] && [ ! -f "$marker" ] && ! copy_is_adoptable "$src" "$dst"; then
+  elif [ -d "$dst" ] && [ ! -f "$marker" ] \
+    && ! copy_is_adoptable "$src" "$dst" \
+    && ! copy_is_adoptable "$marker_source" "$dst"; then
     copy_warn "existing directory is not an agent-scripts copy, refusing to overwrite: $dst (delete it if an older updater generated it)"
     return 1
   fi

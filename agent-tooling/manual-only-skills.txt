@@ -1,0 +1,7 @@
+# Skills distributed as manual-only across surfaces (disable-model-invocation: true
+# in SKILL.md for Claude Code / agy / Pi, plus policy.allow_implicit_invocation: false
+# in agents/openai.yaml for Codex). Matches Claude Code's skillOverrides for foreign
+# staged skills so upstream updates keep flowing without local staging drift.
+code-review
+herdr
+metrix-bar

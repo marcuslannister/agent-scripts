@@ -361,4 +361,61 @@ test "$symlink_exit" -eq 1
 jq -e 'any(.errors[]; contains("symlinked skill surface root"))' "$FIXTURE/symlink.json" >/dev/null
 test "$(shasum -a 256 "$HOME_ROOT/.claude/skills/repo-both/SKILL.md" | cut -d' ' -f1)" = "$claude_hash"
 
+# Manual-only skills get disable-model-invocation: true and agents/openai.yaml
+# on distribute without modifying tracked staging or triggering --check drift.
+rm -f "$HOME_ROOT/.agents/skills"
+mkdir -p \
+  "$HOME_ROOT/.agents/skills" \
+  "$HOME_ROOT/.claude/skills" \
+  "$FIXTURE/other-skills/beta/manual-plain" \
+  "$FIXTURE/other-skills/beta/manual-oai/agents"
+printf '%s\n' '---' 'name: manual-plain' 'description: fixture' '---' 'body' \
+  > "$FIXTURE/other-skills/beta/manual-plain/SKILL.md"
+printf '%s\n' '---' 'name: manual-oai' 'description: fixture' '---' 'body' \
+  > "$FIXTURE/other-skills/beta/manual-oai/SKILL.md"
+printf '%s\n' 'interface:' '  display_name: "Manual OAI"' \
+  > "$FIXTURE/other-skills/beta/manual-oai/agents/openai.yaml"
+cat > "$FIXTURE/agent-tooling/skills-matrix.md" <<'MARKDOWN'
+# Skills matrix
+
+| Skill | Source | Type | Claude | Codex | ~Tokens |
+|---|---|---|---|---|---|
+| `manual-plain` | ignored/source | skill | Y | Y | ~1 |
+| `manual-oai` | ignored/source | skill | N | Y | ~1 |
+MARKDOWN
+cat > "$FIXTURE/agent-tooling/manual-only-skills.txt" <<'LIST'
+# comment
+manual-plain
+manual-oai
+LIST
+
+run_distribute --json > "$FIXTURE/manual.json"
+jq -e '.status == "reconciled" and .errors == []' "$FIXTURE/manual.json" >/dev/null
+grep -Fxq 'disable-model-invocation: true' "$HOME_ROOT/.agents/skills/manual-plain/SKILL.md"
+grep -Fxq 'disable-model-invocation: true' "$HOME_ROOT/.claude/skills/manual-plain/SKILL.md"
+grep -Fxq '  allow_implicit_invocation: false' "$HOME_ROOT/.agents/skills/manual-plain/agents/openai.yaml"
+grep -Fxq 'disable-model-invocation: true' "$HOME_ROOT/.agents/skills/manual-oai/SKILL.md"
+grep -Fxq '  display_name: "Manual OAI"' "$HOME_ROOT/.agents/skills/manual-oai/agents/openai.yaml"
+grep -Fxq '  allow_implicit_invocation: false' "$HOME_ROOT/.agents/skills/manual-oai/agents/openai.yaml"
+test "$(sed -n '1p' "$HOME_ROOT/.agents/skills/manual-plain/.agent-scripts-copy")" = \
+  "$FIXTURE/other-skills/beta/manual-plain"
+! grep -Fq 'disable-model-invocation' "$FIXTURE/other-skills/beta/manual-plain/SKILL.md"
+
+run_distribute --check --json > "$FIXTURE/manual-check.json"
+jq -e '.status == "clean" and .drift == [] and .errors == []' "$FIXTURE/manual-check.json" >/dev/null
+
+# Dropping a skill from manual-only-skills.txt shows up as drift and restores upstream content.
+printf '%s\n' 'manual-oai' > "$FIXTURE/agent-tooling/manual-only-skills.txt"
+set +e
+run_distribute --check --json > "$FIXTURE/manual-drop-check.json"
+drop_check_exit=$?
+set -e
+test "$drop_check_exit" -eq 1
+jq -e '.status == "drift" and any(.drift[]; .skill == "manual-plain" and .reason == "changed")' \
+  "$FIXTURE/manual-drop-check.json" >/dev/null
+run_distribute --json > "$FIXTURE/manual-drop.json"
+jq -e '.status == "reconciled" and .errors == []' "$FIXTURE/manual-drop.json" >/dev/null
+! grep -Fq 'disable-model-invocation' "$HOME_ROOT/.agents/skills/manual-plain/SKILL.md"
+test ! -e "$HOME_ROOT/.agents/skills/manual-plain/agents/openai.yaml"
+
 echo "sync-skill-surfaces matrix distribute tests passed"
