@@ -2,9 +2,9 @@
 
 | Availability | Claude | Codex |
 |---|---|---|
-| Total | 8 | 41 |
+| Total | 8 | 42 |
 | Shared | 7 | 7 |
-| Agent-only | 1 | 34 |
+| Agent-only | 1 | 35 |
 
 | Skill | Source | Type | Claude | Codex | ~Tokens |
 |---|---|---|---|---|---|
@@ -57,7 +57,7 @@
 | `dx:review-claudemd` | ykdojo | plugin | N | N | ~676 |
 | `dx:version-check` | ykdojo | plugin | N | N | ~1836 |
 | `eli5` | anthropics/claude-plugins-community | plugin | Y | N | ~88 |
-| `eli5` | anthropics/claude-plugins-community | skill | N | N | ~80 |
+| `eli5` | marcus | skill | N | Y | ~88 |
 | `fleet-maintenance` | steipete/agent-scripts | skill | N | N | ~4819 |
 | `frontend-design` | anthropics/claude-plugins-official | plugin | N | N | ~2062 |
 | `frontend-design` | steipete/agent-scripts | skill | N | N | ~1027 |
@@ -73,7 +73,6 @@
 | `herdr` | herdrdev/herdr | skill | Y | Y | ~3792 |
 | `herdr-coordinator` | marcus | skill | Y | Y | ~8959 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
-| `html-plan` | anthropics/claude-plugins-community | skill | N | N | ~2944 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
 | `implement` | mattpocock/skills | skill | N | Y | ~168 |
 | `implement-spec` | mattpocock/skills | skill | N | N | ~746 |
@@ -166,7 +165,6 @@
 | `pr` | mattpocock/skills | skill | N | N | ~1026 |
 | `project-structure` | steipete/agent-scripts | skill | N | N | ~1875 |
 | `prototype` | mattpocock/skills | skill | N | Y | ~648 |
-| `quickdesign` | anthropics/claude-plugins-community | skill | N | N | ~5040 |
 | `release-mac-app` | steipete/agent-scripts | skill | N | N | ~2251 |
 | `release-tweets` | steipete/agent-scripts | skill | N | N | ~989 |
 | `remember` | anthropics/claude-plugins-official | plugin | N | N | ~343 |
@@ -211,40 +209,11 @@
 | `tdd` | mattpocock/skills | skill | N | Y | ~905 |
 | `teach` | mattpocock/skills | skill | N | Y | ~2433 |
 | `telecrawl` | steipete/agent-scripts | skill | N | N | ~416 |
-| `testdino-audit` | anthropics/claude-plugins-community | skill | N | N | ~542 |
-| `testdino-health` | anthropics/claude-plugins-community | skill | N | N | ~254 |
-| `testdino-manual-runs` | anthropics/claude-plugins-community | skill | N | N | ~423 |
-| `testdino-manual-tests` | anthropics/claude-plugins-community | skill | N | N | ~386 |
-| `testdino-releases` | anthropics/claude-plugins-community | skill | N | N | ~287 |
-| `testdino-runs` | anthropics/claude-plugins-community | skill | N | N | ~342 |
-| `testdino-sessions` | anthropics/claude-plugins-community | skill | N | N | ~324 |
 | `theme-factory` | anthropics/skills | skill | N | N | ~781 |
 | `things-todo` | steipete/agent-scripts | skill | N | N | ~709 |
 | `to-questionnaire` | mattpocock/skills | skill | N | Y | ~725 |
 | `to-spec` | mattpocock/skills | skill | N | Y | ~760 |
 | `to-tickets` | mattpocock/skills | skill | N | Y | ~1441 |
-| `tres-asc845-swap-reprice-skill` | anthropics/claude-plugins-community | skill | N | N | ~2233 |
-| `tres-asset-balance-validation` | anthropics/claude-plugins-community | skill | N | N | ~4498 |
-| `tres-cost-basis` | anthropics/claude-plugins-community | skill | N | N | ~6869 |
-| `tres-data-collection-commit` | anthropics/claude-plugins-community | skill | N | N | ~3319 |
-| `tres-erp-rule-suggestions` | anthropics/claude-plugins-community | skill | N | N | ~6105 |
-| `tres-explorer-tx-to-ledger` | anthropics/claude-plugins-community | skill | N | N | ~2998 |
-| `tres-export-3rd-party-contacts` | anthropics/claude-plugins-community | skill | N | N | ~2033 |
-| `tres-import-contacts` | anthropics/claude-plugins-community | skill | N | N | ~2380 |
-| `tres-invoice-bill-matching` | anthropics/claude-plugins-community | skill | N | N | ~4819 |
-| `tres-ledger-link` | anthropics/claude-plugins-community | skill | N | N | ~2124 |
-| `tres-onboarding` | anthropics/claude-plugins-community | skill | N | N | ~2239 |
-| `tres-recon-gaps` | anthropics/claude-plugins-community | skill | N | N | ~2538 |
-| `tres-report-advisor` | anthropics/claude-plugins-community | skill | N | N | ~2386 |
-| `tres-report-analyzer` | anthropics/claude-plugins-community | skill | N | N | ~1650 |
-| `tres-report-create` | anthropics/claude-plugins-community | skill | N | N | ~4892 |
-| `tres-request-skill-update` | anthropics/claude-plugins-community | skill | N | N | ~2746 |
-| `tres-rollup-review` | anthropics/claude-plugins-community | skill | N | N | ~2832 |
-| `tres-rollup-rules` | anthropics/claude-plugins-community | skill | N | N | ~6088 |
-| `tres-settings-management` | anthropics/claude-plugins-community | skill | N | N | ~3155 |
-| `tres-tx-story` | anthropics/claude-plugins-community | skill | N | N | ~2884 |
-| `tres-upload-tx-header-validation` | anthropics/claude-plugins-community | skill | N | N | ~604 |
-| `tres-wallets-upload` | anthropics/claude-plugins-community | skill | N | N | ~4157 |
 | `triage` | mattpocock/skills | skill | N | Y | ~1639 |
 | `tsk-cli` | smarzban/tsk | skill | N | N | ~3462 |
 | `tsk-coordinator` | smarzban/tsk | skill | N | N | ~2504 |
@@ -268,7 +237,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=259 both=7 claude_only=1 codex_only=34 total_claude=8 total_codex=41 -->
+<!-- total=228 both=7 claude_only=1 codex_only=35 total_claude=8 total_codex=42 -->
 
 ## Enable-state
 
@@ -278,8 +247,8 @@ Config truth on this machine, point-in-time (mutable — retoggling a plugin cha
 |---|---|---|
 | Enabled | 1 | 0 |
 | Disabled | 0 | 0 |
-| Always-on | 7 | 41 |
-| Total | 8 | 41 |
+| Always-on | 7 | 42 |
+| Total | 8 | 42 |
 
 ## Repos
 
