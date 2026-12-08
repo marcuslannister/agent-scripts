@@ -152,4 +152,17 @@ else
   warn "nowledge (Codex, Pi): lean context patch failed: ${lean_out//$'\n'/ }"
 fi
 
+if [ -f "$SCRIPT_DIR/ponytail-lean-agy-pi.sh" ]; then
+  if lean_out="$(bash "$SCRIPT_DIR/ponytail-lean-agy-pi.sh" 2>&1)"; then
+    while IFS= read -r line; do
+      case "$line" in
+        *"not found"*) warn "$line" ;;
+        *) info "$line" ;;
+      esac
+    done <<< "$lean_out"
+  else
+    warn "ponytail (agy, Pi): lean context patch failed: ${lean_out//$'\n'/ }"
+  fi
+fi
+
 exit 0

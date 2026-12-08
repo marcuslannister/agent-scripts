@@ -17,7 +17,9 @@ export HOME="$TMP_ROOT/home"
 unset CODEX_HOME # the nowledge patch reads it before ~/.codex
 # The user's shell can set these (dotfiles .zshenv); each test case sets its own.
 unset NOWLEDGE_LEAN_CODEX NMEM_FULL_CONTEXT
-cp "$REPO_ROOT/agent-tooling/update-plugins.sh" "$REPO_ROOT/agent-tooling/nowledge-lean-codex-pi.sh" "$FIXTURE/"
+cp "$REPO_ROOT/agent-tooling/update-plugins.sh" \
+  "$REPO_ROOT/agent-tooling/nowledge-lean-codex-pi.sh" \
+  "$REPO_ROOT/agent-tooling/ponytail-lean-agy-pi.sh" "$FIXTURE/"
 
 cat > "$FIXTURE/sources.json" <<'JSON'
 {
@@ -303,5 +305,32 @@ PLUGIN_LOG="$PLUGIN_LOG" PATH="/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
 rg -F "nowledge-lean: anchor not found in $PI_EXT" "$STATE/pilean.err" >/dev/null
 [ "$(cat "$PI_EXT")" = 'export default function () {}' ] \
   || { echo "FAIL: pi lean patch edited a file without its anchor" >&2; exit 1; }
+
+# The agy and Pi ponytail lean patch adds disable-model-invocation: true to the
+# four helper skills, is idempotent, and warns without editing on missing anchors.
+for pt_root in "$HOME/.gemini/config/plugins/ponytail" "$HOME/.pi/agent/git/github.com/DietrichGebert/ponytail"; do
+  for s in ponytail-gain ponytail-help ponytail-debt ponytail-audit; do
+    mkdir -p "$pt_root/skills/$s"
+    printf -- '---\nname: %s\ndescription: fixture\n---\nbody\n' "$s" > "$pt_root/skills/$s/SKILL.md"
+  done
+done
+bash "$FIXTURE/ponytail-lean-agy-pi.sh" > "$STATE/pt1.out"
+rg -Fx 'ponytail lean patch, agy: patched' "$STATE/pt1.out" >/dev/null
+rg -Fx 'ponytail lean patch, Pi: patched' "$STATE/pt1.out" >/dev/null
+for pt_root in "$HOME/.gemini/config/plugins/ponytail" "$HOME/.pi/agent/git/github.com/DietrichGebert/ponytail"; do
+  for s in ponytail-gain ponytail-help ponytail-debt ponytail-audit; do
+    rg -Fx 'disable-model-invocation: true' "$pt_root/skills/$s/SKILL.md" >/dev/null
+  done
+done
+cp "$HOME/.gemini/config/plugins/ponytail/skills/ponytail-gain/SKILL.md" "$STATE/pt-gain.once"
+bash "$FIXTURE/ponytail-lean-agy-pi.sh" > "$STATE/pt2.out"
+rg -Fx 'ponytail lean patch, agy: already patched' "$STATE/pt2.out" >/dev/null
+rg -Fx 'ponytail lean patch, Pi: already patched' "$STATE/pt2.out" >/dev/null
+cmp -s "$HOME/.gemini/config/plugins/ponytail/skills/ponytail-gain/SKILL.md" "$STATE/pt-gain.once" \
+  || { echo "FAIL: second ponytail lean patch run changed the file" >&2; exit 1; }
+printf -- '---\nname: wrong\n---\nbody\n' > "$HOME/.gemini/config/plugins/ponytail/skills/ponytail-gain/SKILL.md"
+PLUGIN_LOG="$PLUGIN_LOG" PATH="/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
+  > "$STATE/ptbad.out" 2> "$STATE/ptbad.err"
+rg -F 'ponytail (agy, Pi): lean context patch failed:' "$STATE/ptbad.err" | rg -F 'anchor not found' >/dev/null
 
 echo "update-plugins tests passed"
