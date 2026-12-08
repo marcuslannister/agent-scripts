@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `sync-skill-surfaces.sh` (`distribute.sh`): preserve unselected foreign symlinks on a skill surface with a warning instead of aborting the Distribute phase, so OS-managed links (such as Omarchy's `omarchy-app`) do not block updates; symlinked surface roots remain refused before any writes, and a symlink colliding with a selected skill blocks that skill without unlinking it. Covered by `tests/sync-skill-surfaces-test.sh`.
+
 - `herdr-coordinator`: every worker starts with the permission flag of its kind (`claude --permission-mode bypassPermissions`, `codex --dangerously-bypass-approvals-and-sandbox`, `pi --approve`, `agy --dangerously-skip-permissions`), the account default and reviewers included, because a permission prompt stops a worker until the coordinator sees it. The report says "same-vendor review" whenever the reviewer and the workers use the same vendor, also when the user chose it. Found in a run on a Gemini gateway account.
 
 - `global/rules/github.md`: before a push to the default branch, check its last CI runs; while one is red, push only its fix or ask. A runner fault is rerun, not a block.

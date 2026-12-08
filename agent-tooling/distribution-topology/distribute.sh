@@ -203,15 +203,6 @@ for root in "$CLAUDE_ROOT" "$CODEX_ROOT"; do
   elif [ -e "$root" ] && [ ! -d "$root" ]; then
     append_error "skill surface root is not a directory: $root"
     roots_safe=0
-  elif [ -d "$root" ]; then
-    shopt -s nullglob
-    for entry in "$root"/*; do
-      if [ -L "$entry" ]; then
-        append_error "refusing symlinked skill surface entry: $entry"
-        roots_safe=0
-      fi
-    done
-    shopt -u nullglob
   fi
 done
 
@@ -345,13 +336,13 @@ has_drift() { # skill destination
 
 inspect_surface() { # destination root desired_tsv selected_names
   local destination="$1" root="$2" desired="$3" selected="$4"
-  local skill source_id source_path target marker marker_owner name skipped_reason
+  local skill source_id source_path target entry marker marker_owner name skipped_reason
   local dirs=() path hash
   COPY_HASH=()
   while IFS=$'\t' read -r skill source_id source_path; do
     [ -n "$skill" ] || continue
     dirs+=("$source_path")
-    [ -d "$root/$skill" ] && dirs+=("$root/$skill")
+    [ ! -L "$root/$skill" ] && [ -d "$root/$skill" ] && dirs+=("$root/$skill")
   done < "$desired"
   if [ "${#dirs[@]}" -gt 0 ]; then
     while IFS=$'\t' read -r path hash; do
@@ -361,6 +352,11 @@ inspect_surface() { # destination root desired_tsv selected_names
   while IFS=$'\t' read -r skill source_id source_path; do
     [ -n "$skill" ] || continue
     target="$root/$skill"
+    if [ -L "$target" ]; then
+      append_error "symlinked skill surface entry blocks selected skill $skill on $destination: $target"
+      printf '%s\t%s\tsymlink\n' "$skill" "$destination" >> "$SKIPPED_TSV"
+      continue
+    fi
     copy_needs_refresh "$source_path" "$target"
     refresh_code=$?
     if [ "$refresh_code" -eq 0 ]; then
@@ -395,10 +391,12 @@ inspect_surface() { # destination root desired_tsv selected_names
   shopt -s nullglob
   for marker in "$root"/*/.agent-scripts-copy; do
     [ -f "$marker" ] || continue
+    entry="${marker%/*}"
+    # Never delete a foreign symlink even if its target carries a copy marker.
+    [ -L "$entry" ] && continue
     read_marker_owner "$marker"
     is_managed_owner "$marker_owner" || continue
-    name="${marker%/*}"
-    name="${name##*/}"
+    name="${entry##*/}"
     if ! grep -Fxq -- "$name" "$selected"; then
       printf 'matrix\t%s\t%s\tunselected\tremove\n' "$name" "$destination" >> "$DRIFT_TSV"
     fi
@@ -406,10 +404,14 @@ inspect_surface() { # destination root desired_tsv selected_names
   for target in "$root"/*; do
     [ -d "$target" ] || [ -L "$target" ] || continue
     name="${target##*/}"
-    read_marker_owner "$target/.agent-scripts-copy"
-    is_managed_owner "$marker_owner" && continue
-    skipped_reason=unmarked-directory
-    [ -n "$marker_owner" ] && skipped_reason=other-owner
+    if [ -L "$target" ]; then
+      skipped_reason=symlink
+    else
+      read_marker_owner "$target/.agent-scripts-copy"
+      is_managed_owner "$marker_owner" && continue
+      skipped_reason=unmarked-directory
+      [ -n "$marker_owner" ] && skipped_reason=other-owner
+    fi
     # A directory with planned drift is one this run is about to take over, so
     # it is not being preserved and must not be reported as such.
     if ! is_skipped "$name" "$destination" && ! has_drift "$name" "$destination"; then

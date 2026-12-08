@@ -234,6 +234,50 @@ printf '%s\n%s\n%s\n' "$repo_source" skill-matrix "$repo_hash" > "$repo_marker"
 run_distribute --json > "$FIXTURE/foreign-restored.json"
 ! rg -q foreign-edit "$HOME_ROOT/.claude/skills/repo-both/SKILL.md"
 
+# Unselected foreign symlinks (including dangling ones and links to marked dirs)
+# are preserved with a warning instead of blocking reconciliation.
+mkdir -p "$HOME_ROOT/omarchy-target"
+printf '%s\n' omarchy > "$HOME_ROOT/omarchy-target/SKILL.md"
+printf '%s\n%s\n%s\n' /some/source skill-matrix fake-hash \
+  > "$HOME_ROOT/omarchy-target/.agent-scripts-copy"
+ln -s "$HOME_ROOT/omarchy-target" "$HOME_ROOT/.claude/skills/omarchy-app"
+ln -s "$HOME_ROOT/no-such-target" "$HOME_ROOT/.agents/skills/dangling-link"
+run_distribute --json > "$FIXTURE/foreign-symlink-unselected.json"
+jq -e '
+  .status == "reconciled" and .errors == [] and
+  any(.skipped[]; .skill == "omarchy-app" and .destination == "claude" and .reason == "symlink") and
+  any(.skipped[]; .skill == "dangling-link" and .destination == "codex" and .reason == "symlink") and
+  any(.warnings[]; .message | contains("preserving symlink on claude: omarchy-app")) and
+  any(.warnings[]; .message | contains("preserving symlink on codex: dangling-link"))
+' "$FIXTURE/foreign-symlink-unselected.json" >/dev/null
+test -L "$HOME_ROOT/.claude/skills/omarchy-app"
+test -f "$HOME_ROOT/omarchy-target/SKILL.md"
+test -L "$HOME_ROOT/.agents/skills/dangling-link"
+
+# A symlinked entry colliding with a selected skill blocks that skill without
+# unlinking it, while other selected skills still reconcile.
+rm -rf "$HOME_ROOT/.claude/skills/claude-only"
+mkdir -p "$HOME_ROOT/collision-target"
+printf '%s\n' keep-target > "$HOME_ROOT/collision-target/SKILL.md"
+ln -s "$HOME_ROOT/collision-target" "$HOME_ROOT/.claude/skills/claude-only"
+printf '%s\n' symlink-collision-refresh >> "$FIXTURE/skills/repo-both/SKILL.md"
+set +e
+run_distribute --json > "$FIXTURE/foreign-symlink-selected.json"
+symlink_selected_exit=$?
+set -e
+test "$symlink_selected_exit" -eq 1
+jq -e '
+  .status == "failed" and
+  any(.errors[]; contains("symlinked skill surface entry blocks selected skill claude-only")) and
+  any(.skipped[]; .skill == "claude-only" and .destination == "claude" and .reason == "symlink")
+' "$FIXTURE/foreign-symlink-selected.json" >/dev/null
+test -L "$HOME_ROOT/.claude/skills/claude-only"
+rg -q keep-target "$HOME_ROOT/collision-target/SKILL.md"
+rg -q symlink-collision-refresh "$HOME_ROOT/.claude/skills/repo-both/SKILL.md"
+rm "$HOME_ROOT/.claude/skills/claude-only" "$HOME_ROOT/.claude/skills/omarchy-app" "$HOME_ROOT/.agents/skills/dangling-link"
+run_distribute --json > "$FIXTURE/foreign-symlink-restored.json"
+test "$(sed -n '2p' "$HOME_ROOT/.claude/skills/claude-only/.agent-scripts-copy")" = skill-matrix
+
 # Ambiguous and unresolved selections are collected while resolvable work applies.
 mkdir -p \
   "$FIXTURE/other-skills/alpha/ambiguous" \
@@ -303,20 +347,6 @@ set -e
 test "$recovered_exit" -eq 1
 jq -e 'any(.warnings[]; .message | contains("recovered stale topology lock"))' \
   "$FIXTURE/recovered.json" >/dev/null
-
-# Symlinked surface entries are refused before any reconciliation writes.
-mkdir -p "$HOME_ROOT/entry-target"
-ln -s "$HOME_ROOT/entry-target" "$HOME_ROOT/.claude/skills/linked-skill"
-claude_hash="$(shasum -a 256 "$HOME_ROOT/.claude/skills/repo-both/SKILL.md" | cut -d' ' -f1)"
-set +e
-run_distribute --json > "$FIXTURE/symlink-entry.json"
-symlink_entry_exit=$?
-set -e
-test "$symlink_entry_exit" -eq 1
-jq -e 'any(.errors[]; contains("symlinked skill surface entry"))' \
-  "$FIXTURE/symlink-entry.json" >/dev/null
-test "$(shasum -a 256 "$HOME_ROOT/.claude/skills/repo-both/SKILL.md" | cut -d' ' -f1)" = "$claude_hash"
-rm "$HOME_ROOT/.claude/skills/linked-skill"
 
 # Surface-root symlinks are refused before any reconciliation writes.
 rm -rf "$HOME_ROOT/.agents/skills"
