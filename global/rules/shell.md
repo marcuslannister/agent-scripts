@@ -23,8 +23,6 @@
 ## Hook details
 
 - The modern-CLI hook blocks `grep` at the start of each command segment (after `;`, `&&`, `||`, or a newline). `grep` after `|` stays allowed. It rewrites a simple `find -name`, `sed -i`, or `ls` (flags `l a A 1 h` and one path) to `fd`, `sd`, or `eza`. Any other `ls` runs as typed. Use a classic tool only when the modern tool cannot do the task safely or exactly.
-- The Git-read hook blocks `git status`, `log`, `diff`, `rev-parse`, bare `branch`, and `worktree list` when the command does only Git reads (with `cd` and read-only filters such as `| head` or `| rg`). In a chain that also does other work, such as commit, push, then check, the reads run. Global options such as `-C <path>` or `--no-pager` do not change this.
-- The curl hook blocks a URL plus only `-s`, `-S`, `-L`, `-f`, and for HEAD a separate `-I`. Any other curl option, such as `-H`, `-m`, `-o`, or `-w`, keeps curl.
 
 ## Anvil org module
 

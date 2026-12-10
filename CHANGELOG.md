@@ -6,6 +6,7 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `global/rules/tooling.md`, `shell.md`: add an explicit `mcp__anvil__*` vs `mcp__anvil-emacs-eval__*` server-prefix mapping and replace hook-based Git/curl redirect wording with direct zero-hook Anvil routing; regenerate `global/AGENTS.codex.md`.
 - Refreshed staged third-party skills (matt 9169c92) and regenerated the selection-preserving skills matrix.
 
 - `eli5`: move `eli5` to own skills (`other-skills/marcus/eli5/`) with `disable-model-invocation: true` and `agents/openai.yaml` (`policy.allow_implicit_invocation: false`), select it on the Codex surface (`skills-matrix.md`: `Codex = Y`), and drop `claude-community` foreign staging from `sources.json` and `other-skills/claude-community/` while keeping its Claude plugin entry.

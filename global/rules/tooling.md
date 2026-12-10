@@ -11,23 +11,29 @@
 - Use `sd` only for one-line patterns. For multi-line replacements, use `Edit` or `file-replace-string`.
 - Delete files with `trash <path>`. `rm`, `mv`, and `cp` are interactive aliases (`rm -i`, `mv -i`, `cp -av`) and hang when the target exists. To replace a file, use the Write tool or `cat new > target`.
 
+## Anvil MCP servers
+
+When Anvil MCP tools are exposed in the current runtime, use the exact server prefix below. The two server names are inverted against their tool sets; do not guess the prefix from the server name.
+
+- `mcp__anvil__*`: Emacs eval only (`emacs-eval`, `emacs-eval-async`, `emacs-eval-jobs`, `emacs-eval-result`, `nelisp-eval`, `nelisp-eval-reset`).
+- `mcp__anvil-emacs-eval__*`: all other Anvil tools (`git-*`, `file-*`, `http-*`, `sexp-*`, `browser-*`, `cron-*`, `shell-*`, `data-*`, `context-*`, `disclosure-*`).
+- Never use Anvil org MCP tools (`org` module is off in Emacs and blocked by permissions). Edit `.org` files with `Read` and `Edit`. The reason is in [shell.md](~/.claude/agent-rules/shell.md).
+
 ## Git state and HTTP
 
-When Anvil is reachable, a hook blocks commands that only read Git state, and plain `curl` GET or HEAD requests.
+When `mcp__anvil-emacs-eval__*` tools are exposed, prefer them over Bash for standalone Git reads and plain HTTP GET or HEAD requests (no hook enforces this; choose them directly):
 
-- Read Git state with the `mcp__anvil-emacs-eval__` tools (not `mcp__anvil__`): `git-status`, `git-log`, `git-diff-names` or `git-diff-stats`, `git-head-sha`, `git-branch-current`, and `git-worktree-list`. Use one call for each read. `git diff -- <path>` and `git diff --check` stay allowed. For a full commit SHA in a shell command, use `git rev-list -1 HEAD`.
-- The hook also blocks these reads in subagents. To give a subagent a diff, write it to a file with `git diff <base>...HEAD -- . > <file>`, and give it the path.
-- For a plain GET or HEAD, use `http-fetch` or `http-head` under the same prefix.
+- Standalone Git reads: use `mcp__anvil-emacs-eval__git-status`, `git-log`, `git-diff-names`, `git-diff-stats`, `git-head-sha`, `git-repo-root`, `git-branch-current`, and `git-worktree-list` (one call per read). Keep Bash for `git diff -- <path>`, `git diff --check`, and chains that also run other commands (such as commit, push, then verify).
+- Plain HTTP GET or HEAD: use `mcp__anvil-emacs-eval__http-fetch` or `mcp__anvil-emacs-eval__http-head`. Keep `curl` when you need options that `http-fetch` lacks (`-H`, `-m`, `-o`, `-w`, `-6`, `--resolve`).
 
 ## Edit files
 
-When `mcp__anvil-emacs-eval__` tools are exposed in the current runtime, use them as below; otherwise use the runtime's built-in file edit tools.
+When `mcp__anvil-emacs-eval__*` tools are exposed in the current runtime, use them as below; otherwise use the runtime's built-in file edit tools.
 
 - Three or more edits in one file: use `mcp__anvil-emacs-eval__file-batch`. Do not make separate calls for one logical edit.
-- Otherwise use `file-replace-string`, `file-replace-regexp`, `file-insert-at-line`, `file-delete-lines`, or `file-append` under the same prefix. Built-in `Edit` is also allowed for small changes.
+- Otherwise use `file-replace-string`, `file-replace-regexp`, `file-insert-at-line`, `file-delete-lines`, or `file-append` under `mcp__anvil-emacs-eval__`. Built-in `Edit` is also allowed for small changes.
 - Avoid repeated full-file reads and repeated elisp patterns. When you see one of these patterns during a task, change to a targeted tool immediately.
-- Never use Anvil org MCP tools. Edit org files with Read and Edit. The reason is in [shell.md](~/.claude/agent-rules/shell.md).
-- Run heavy Emacs operations with `mcp__anvil__emacs-eval-async`, and poll with `emacs-eval-jobs` and `emacs-eval-result`. For worker pools, scheduled tasks, and large output, use the `anvil-advanced-ops` skill.
+- Run heavy Emacs operations with `mcp__anvil__emacs-eval-async`, and poll with `mcp__anvil__emacs-eval-jobs` and `mcp__anvil__emacs-eval-result`. For worker pools, scheduled tasks, and large output, use the `anvil-advanced-ops` skill.
 
 ## Route work
 
