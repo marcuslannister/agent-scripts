@@ -10,7 +10,7 @@
 
 ## Tools
 
-- A multi-line `sd -F` can match nothing and still exit 0. A hook blocks a newline inside a quoted `sd` pattern.
+- A multi-line `sd -F` can match nothing and still exit 0. Use `mcp__anvil-emacs-eval__file-replace-string` or `Edit` for multi-line text; CLI guard hooks (where enabled) block a newline inside a quoted `sd` pattern.
 - For a `sd` pattern that starts with `-`, put `--` before the pattern: `sd -F -- '-L lisp' '-L user-lisp' file`.
 - macOS `/usr/bin/curl` (SecureTransport) has no `--tlsv1.3` and exits 4, so a loop over it reports every host as failed. Test TLS 1.3 with `openssl s_client -tls1_3`, or Python `ssl`. Count the failure types before you trust a result of zero passes.
 - `stat` is GNU coreutils here: use `stat -c %y file` for the modification time. `stat -f` prints file system status, not file data.
@@ -20,9 +20,9 @@
 - Over `ssh`, the hook does not check the remote command. If the remote host lacks `rg`, `fd`, `sd`, or `eza`, use `grep`, `find`, `sed`, and `ls` there.
 - Write a remote script that uses `grep` or `find` to a file with the file tool, then run `ssh host sh -s < file`. The hook reads these words inside a heredoc body as commands and blocks the whole command.
 
-## Hook details
+## CLI guard hooks
 
-- The modern-CLI hook blocks `grep` at the start of each command segment (after `;`, `&&`, `||`, or a newline). `grep` after `|` stays allowed. It rewrites a simple `find -name`, `sed -i`, or `ls` (flags `l a A 1 h` and one path) to `fd`, `sd`, or `eza`. Any other `ls` runs as typed. Use a classic tool only when the modern tool cannot do the task safely or exactly.
+- In CLIs that run the modern-CLI hook (Codex and Antigravity; Claude Code uses static `permissions` without a Bash hook), the hook blocks `grep` at the start of each command segment (after `;`, `&&`, `||`, or a newline). `grep` after `|` stays allowed. It rewrites a simple `find -name`, `sed -i`, or `ls` (flags `l a A 1 h` and one path) to `fd`, `sd`, or `eza`. Any other `ls` runs as typed. Choose modern tools directly in every CLI; use a classic tool only when the modern tool cannot do the task safely or exactly.
 
 ## Anvil org module
 

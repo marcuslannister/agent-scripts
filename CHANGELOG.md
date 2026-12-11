@@ -6,6 +6,7 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `global/rules/tooling.md`, `shell.md`: route file disclosure, Elisp `sexp-*`, structured `data-*`, multi-file edits, `shell-run` compression, and `emacs-eval*` to Anvil by default when exposed, note zero-Bash-hook Claude Code vs CLI guard hooks, and regenerate `global/AGENTS.codex.md`.
 - Add the `code-simplification` skill from `addyosmani/agent-skills` (only that folder is staged) for Claude Code and Codex, as manual-only.
 - Refreshed staged third-party skills (khazix d7d6b2b, matt de544d8) and regenerated the selection-preserving skills matrix.
 

@@ -135,7 +135,7 @@ Example:
 
 ## Tools
 
-- A multi-line `sd -F` can match nothing and still exit 0. A hook blocks a newline inside a quoted `sd` pattern.
+- A multi-line `sd -F` can match nothing and still exit 0. Use `mcp__anvil-emacs-eval__file-replace-string` or `Edit` for multi-line text; CLI guard hooks (where enabled) block a newline inside a quoted `sd` pattern.
 - For a `sd` pattern that starts with `-`, put `--` before the pattern: `sd -F -- '-L lisp' '-L user-lisp' file`.
 - macOS `/usr/bin/curl` (SecureTransport) has no `--tlsv1.3` and exits 4, so a loop over it reports every host as failed. Test TLS 1.3 with `openssl s_client -tls1_3`, or Python `ssl`. Count the failure types before you trust a result of zero passes.
 - `stat` is GNU coreutils here: use `stat -c %y file` for the modification time. `stat -f` prints file system status, not file data.
@@ -145,9 +145,9 @@ Example:
 - Over `ssh`, the hook does not check the remote command. If the remote host lacks `rg`, `fd`, `sd`, or `eza`, use `grep`, `find`, `sed`, and `ls` there.
 - Write a remote script that uses `grep` or `find` to a file with the file tool, then run `ssh host sh -s < file`. The hook reads these words inside a heredoc body as commands and blocks the whole command.
 
-## Hook details
+## CLI guard hooks
 
-- The modern-CLI hook blocks `grep` at the start of each command segment (after `;`, `&&`, `||`, or a newline). `grep` after `|` stays allowed. It rewrites a simple `find -name`, `sed -i`, or `ls` (flags `l a A 1 h` and one path) to `fd`, `sd`, or `eza`. Any other `ls` runs as typed. Use a classic tool only when the modern tool cannot do the task safely or exactly.
+- In CLIs that run the modern-CLI hook (Codex and Antigravity; Claude Code uses static `permissions` without a Bash hook), the hook blocks `grep` at the start of each command segment (after `;`, `&&`, `||`, or a newline). `grep` after `|` stays allowed. It rewrites a simple `find -name`, `sed -i`, or `ls` (flags `l a A 1 h` and one path) to `fd`, `sd`, or `eza`. Any other `ls` runs as typed. Choose modern tools directly in every CLI; use a classic tool only when the modern tool cannot do the task safely or exactly.
 
 ## Anvil org module
 
@@ -155,40 +155,37 @@ Anvil's `org` module is off: `my/anvil-modules` in `~/.emacs.d/user-lisp/init-lo
 
 # Tools and task routing
 
-## Find code
+## Anvil MCP servers (default when exposed)
 
-1. If the repository has `.codegraph/`, use CodeGraph (`codegraph_explore` or `codegraph explore "<symbols or question>"`) before other code searches or reads. Without `.codegraph/`, skip it. Only the user decides whether to index a repository.
-2. Otherwise, locate files with `rg` and `fd`, then read the files found.
+When `mcp__anvil__*` and `mcp__anvil-emacs-eval__*` are exposed in the current runtime, prefer them over built-in `Read`, `Edit`, `Write`, and `Bash` whenever an Anvil tool fits the task. The two server names are inverted against their tool sets; always use the exact prefix below:
 
-## Commands
+- `mcp__anvil__*`: Emacs Lisp evaluation only (`mcp__anvil__emacs-eval`, `mcp__anvil__emacs-eval-async`, `mcp__anvil__emacs-eval-jobs`, `mcp__anvil__emacs-eval-result`, `mcp__anvil__nelisp-eval`, `mcp__anvil__nelisp-eval-reset`).
+- `mcp__anvil-emacs-eval__*`: all other Anvil tools (`git-*`, `file-*`, `sexp-*`, `data-*`, `http-*`, `browser-*`, `cron-*`, `shell-*`, `context-*`, `disclosure-*`).
+- Never call `mcp__anvil-emacs-eval__org-*` (`org` module is off in Emacs and blocked by permissions). Read `.org` outlines with `mcp__anvil-emacs-eval__file-outline` (`format="org"`), and edit `.org` files with built-in `Read` and `Edit`. Details: [shell.md](~/.claude/agent-rules/shell.md).
 
-- Use `rg`, `fd`, `sd`, and `eza`, not `grep`, `find`, `sed -i`, or `ls`. Hooks block or rewrite the classic tools. A blocked command does not run at all, including its other segments: fix it, then run the full command again. Details: [shell.md](~/.claude/agent-rules/shell.md).
-- Use `sd` only for one-line patterns. For multi-line replacements, use `Edit` or `file-replace-string`.
-- Delete files with `trash <path>`. `rm`, `mv`, and `cp` are interactive aliases (`rm -i`, `mv -i`, `cp -av`) and hang when the target exists. To replace a file, use the Write tool or `cat new > target`.
+## Find and read code
 
-## Anvil MCP servers
-
-When Anvil MCP tools are exposed in the current runtime, use the exact server prefix below. The two server names are inverted against their tool sets; do not guess the prefix from the server name.
-
-- `mcp__anvil__*`: Emacs eval only (`emacs-eval`, `emacs-eval-async`, `emacs-eval-jobs`, `emacs-eval-result`, `nelisp-eval`, `nelisp-eval-reset`).
-- `mcp__anvil-emacs-eval__*`: all other Anvil tools (`git-*`, `file-*`, `http-*`, `sexp-*`, `browser-*`, `cron-*`, `shell-*`, `data-*`, `context-*`, `disclosure-*`).
-- Never use Anvil org MCP tools (`org` module is off in Emacs and blocked by permissions). Edit `.org` files with `Read` and `Edit`. The reason is in [shell.md](~/.claude/agent-rules/shell.md).
-
-## Git state and HTTP
-
-When `mcp__anvil-emacs-eval__*` tools are exposed, prefer them over Bash for standalone Git reads and plain HTTP GET or HEAD requests (no hook enforces this; choose them directly):
-
-- Standalone Git reads: use `mcp__anvil-emacs-eval__git-status`, `git-log`, `git-diff-names`, `git-diff-stats`, `git-head-sha`, `git-repo-root`, `git-branch-current`, and `git-worktree-list` (one call per read). Keep Bash for `git diff -- <path>`, `git diff --check`, and chains that also run other commands (such as commit, push, then verify).
-- Plain HTTP GET or HEAD: use `mcp__anvil-emacs-eval__http-fetch` or `mcp__anvil-emacs-eval__http-head`. Keep `curl` when you need options that `http-fetch` lacks (`-H`, `-m`, `-o`, `-w`, `-6`, `--resolve`).
+1. If the repository has `.codegraph/`, run CodeGraph (`codegraph_explore` or `codegraph explore "<symbols or question>"`) first. Without `.codegraph/`, skip it; only the user decides whether to index a repository.
+2. When `mcp__anvil-emacs-eval__*` is exposed, read large files and `.el`, `.org`, or `.md` files with progressive disclosure instead of full-file reads: `mcp__anvil-emacs-eval__file-outline` -> `mcp__anvil-emacs-eval__file-read-snippet` -> `mcp__anvil-emacs-eval__file-read` (or `mcp__anvil-emacs-eval__file-read-delta` after edits). Use `mcp__anvil-emacs-eval__defs-index` and `mcp__anvil-emacs-eval__code-extract-pattern` for structural symbol lookups.
+3. For `.el` files, inspect forms with `mcp__anvil-emacs-eval__sexp-read-file`, `mcp__anvil-emacs-eval__sexp-surrounding-form`, and `mcp__anvil-emacs-eval__sexp-macroexpand`. For JSON or structured data files, query keys and paths with `mcp__anvil-emacs-eval__data-list-keys` and `mcp__anvil-emacs-eval__data-get-path` instead of `Bash` with `jq` or `python3`.
+4. To locate file names or plain text across a tree, use `rg` and `fd` (or `mcp__anvil-emacs-eval__shell-run` when output is large).
 
 ## Edit files
 
-When `mcp__anvil-emacs-eval__*` tools are exposed in the current runtime, use them as below; otherwise use the runtime's built-in file edit tools.
+When `mcp__anvil-emacs-eval__*` is exposed, prefer Anvil edit tools over built-in `Edit` and `Write` (fall back to built-in file tools only for `.org` files or when Anvil is unavailable):
 
-- Three or more edits in one file: use `mcp__anvil-emacs-eval__file-batch`. Do not make separate calls for one logical edit.
-- Otherwise use `file-replace-string`, `file-replace-regexp`, `file-insert-at-line`, `file-delete-lines`, or `file-append` under `mcp__anvil-emacs-eval__`. Built-in `Edit` is also allowed for small changes.
-- Avoid repeated full-file reads and repeated elisp patterns. When you see one of these patterns during a task, change to a targeted tool immediately.
-- Run heavy Emacs operations with `mcp__anvil__emacs-eval-async`, and poll with `mcp__anvil__emacs-eval-jobs` and `mcp__anvil__emacs-eval-result`. For worker pools, scheduled tasks, and large output, use the `anvil-advanced-ops` skill.
+- Emacs Lisp (`.el`): use `mcp__anvil-emacs-eval__sexp-replace-defun`, `mcp__anvil-emacs-eval__sexp-replace-call`, `mcp__anvil-emacs-eval__sexp-rename-symbol`, and `mcp__anvil-emacs-eval__sexp-wrap-form`, then check syntax with `mcp__anvil-emacs-eval__sexp-verify`.
+- Structured JSON and data: use `mcp__anvil-emacs-eval__data-set-path`, `mcp__anvil-emacs-eval__data-delete-path`, and `mcp__anvil-emacs-eval__json-object-add`.
+- Multi-edit and general files: use `mcp__anvil-emacs-eval__file-batch` for multiple edits in one file, `mcp__anvil-emacs-eval__file-batch-across` across files, and `mcp__anvil-emacs-eval__file-replace-string`, `mcp__anvil-emacs-eval__file-replace-regexp`, `mcp__anvil-emacs-eval__file-insert-at-line`, `mcp__anvil-emacs-eval__file-delete-lines`, `mcp__anvil-emacs-eval__file-append`, `mcp__anvil-emacs-eval__file-create`, or `mcp__anvil-emacs-eval__file-ensure-import` for targeted changes.
+- Avoid repeated full-file reads and repeated Elisp patterns; switch to a targeted Anvil tool immediately.
+
+## Git, HTTP, Emacs eval, and shell commands
+
+- Standalone Git reads: prefer `mcp__anvil-emacs-eval__git-status`, `mcp__anvil-emacs-eval__git-log`, `mcp__anvil-emacs-eval__git-diff-names`, `mcp__anvil-emacs-eval__git-diff-stats`, `mcp__anvil-emacs-eval__git-head-sha`, `mcp__anvil-emacs-eval__git-repo-root`, `mcp__anvil-emacs-eval__git-branch-current`, and `mcp__anvil-emacs-eval__git-worktree-list`. Keep `Bash` for `git diff -- <path>`, `git diff --check`, and write chains (commit, push, verify).
+- Plain HTTP GET or HEAD: prefer `mcp__anvil-emacs-eval__http-fetch`, `mcp__anvil-emacs-eval__http-fetch-batch`, or `mcp__anvil-emacs-eval__http-head`. Keep `curl` when you need flags `http-fetch` lacks (`-H`, `-m`, `-o`, `-w`, `-6`, `--resolve`).
+- Emacs evaluation and cron: run fast (`<1s`) queries with `mcp__anvil__emacs-eval` or `mcp__anvil__nelisp-eval` (do not spawn `emacsclient -e` in `Bash`). Run operations that can take `>=1s` with `mcp__anvil__emacs-eval-async`, and poll `mcp__anvil__emacs-eval-jobs` and `mcp__anvil__emacs-eval-result`. Check `mcp__anvil-emacs-eval__cron-list`, `mcp__anvil-emacs-eval__cron-status`, and `mcp__anvil-emacs-eval__cron-run` before writing ad-hoc check scripts. Use the `anvil-advanced-ops` skill for worker pools and heavy jobs.
+- Verbose foreground commands: when `mcp__anvil-emacs-eval__shell-run` or `mcp__anvil-emacs-eval__shell-tee-grep` is exposed, prefer them over `Bash` for noisy foreground runs (`pytest`, `ert-batch`, `emacs-batch`, `make`, `git diff`, `rg`, `gh`), and recover raw output only when needed via `mcp__anvil-emacs-eval__shell-tee-get`. Compress large non-shell payloads with `mcp__anvil-emacs-eval__context-compress` and `mcp__anvil-emacs-eval__context-retrieve`. Every Git, secret, and file-deletion rule applies equally to `shell-run` and `Bash`. Keep `Bash` for background jobs (`run_in_background: true`), interactive tools, or runtimes without Anvil.
+- Modern CLI tools: use `rg`, `fd`, `sd`, and `eza`, not `grep`, `find`, `sed -i`, or `ls`. Where CLI guard hooks run, a blocked command does not run at all: fix it and rerun. Use `sd` only for one-line patterns. Delete files with `trash <path>`; `rm`, `mv`, and `cp` are interactive aliases (`rm -i`, `mv -i`, `cp -av`) and hang when the target exists. Details: [shell.md](~/.claude/agent-rules/shell.md).
 
 ## Route work
 
