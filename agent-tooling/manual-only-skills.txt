@@ -3,5 +3,6 @@
 # in agents/openai.yaml for Codex). Matches Claude Code's skillOverrides for foreign
 # staged skills so upstream updates keep flowing without local staging drift.
 code-review
+code-simplification
 herdr
 metrix-bar

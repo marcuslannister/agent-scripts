@@ -6,6 +6,7 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Add the `code-simplification` skill from `addyosmani/agent-skills` (only that folder is staged) for Claude Code and Codex, as manual-only.
 - Refreshed staged third-party skills (khazix d7d6b2b, matt de544d8) and regenerated the selection-preserving skills matrix.
 
 - `global/rules/tooling.md`, `shell.md`: add an explicit `mcp__anvil__*` vs `mcp__anvil-emacs-eval__*` server-prefix mapping and replace hook-based Git/curl redirect wording with direct zero-hook Anvil routing; regenerate `global/AGENTS.codex.md`.

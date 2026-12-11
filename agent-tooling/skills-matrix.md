@@ -2,8 +2,8 @@
 
 | Availability | Claude | Codex |
 |---|---|---|
-| Total | 8 | 42 |
-| Shared | 7 | 7 |
+| Total | 9 | 43 |
+| Shared | 8 | 8 |
 | Agent-only | 1 | 35 |
 
 | Skill | Source | Type | Claude | Codex | ~Tokens |
@@ -32,6 +32,7 @@
 | `clickclack` | steipete/agent-scripts | skill | N | N | ~710 |
 | `cloudflare-registrar` | steipete/agent-scripts | skill | N | N | ~372 |
 | `code-review` | mattpocock/skills | skill | N | Y | ~1669 |
+| `code-simplification` | addyosmani/agent-skills | skill | Y | Y | ~3417 |
 | `codebase-design` | mattpocock/skills | skill | N | Y | ~1516 |
 | `codex-debugging` | steipete/agent-scripts | skill | N | N | ~265 |
 | `codex-first` | steipete/agent-scripts | skill | N | N | ~4888 |
@@ -241,7 +242,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=232 both=7 claude_only=1 codex_only=35 total_claude=8 total_codex=42 -->
+<!-- total=233 both=8 claude_only=1 codex_only=35 total_claude=9 total_codex=43 -->
 
 ## Enable-state
 
@@ -251,8 +252,8 @@ Config truth on this machine, point-in-time (mutable — retoggling a plugin cha
 |---|---|---|
 | Enabled | 1 | 0 |
 | Disabled | 0 | 0 |
-| Always-on | 7 | 42 |
-| Total | 8 | 42 |
+| Always-on | 8 | 43 |
+| Total | 9 | 43 |
 
 ## Repos
 
@@ -260,6 +261,7 @@ Config truth on this machine, point-in-time (mutable — retoggling a plugin cha
 |---|---|
 | `DietrichGebert/ponytail` | https://github.com/DietrichGebert/ponytail |
 | `KKKKhazix/khazix-skills` | https://github.com/KKKKhazix/khazix-skills |
+| `addyosmani/agent-skills` | https://github.com/addyosmani/agent-skills |
 | `anthropics/claude-plugins-community` | https://github.com/anthropics/claude-plugins-community |
 | `anthropics/claude-plugins-official` | https://github.com/anthropics/claude-plugins-official |
 | `anthropics/skills` | https://github.com/anthropics/skills |

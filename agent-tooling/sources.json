@@ -50,6 +50,14 @@
       "discovery": "flat"
     },
     {
+      "id": "addyosmani-code-simplification",
+      "classification": "source-only",
+      "repo": "addyosmani/agent-skills",
+      "subroot": "skills/code-simplification",
+      "staging": "addyosmani",
+      "discovery": "recursive"
+    },
+    {
       "id": "matt-skills",
       "classification": "npx-only",
       "repo": "mattpocock/skills",
