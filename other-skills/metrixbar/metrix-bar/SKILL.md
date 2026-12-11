@@ -22,20 +22,21 @@ Fetch the full Markdown page for the task at hand; use `https://metrix.bar/docs/
 | Full documentation index | `https://metrix.bar/docs/llms.txt` |
 | Install, verify checksums, launch & connect | `https://metrix.bar/docs/installation.md` |
 | Local HTTP API & `curl` examples | `https://metrix.bar/docs/local-api.md` · `https://metrix.bar/openapi.json` |
+| URL schemes (`metrixbar://` deep links) | `https://metrix.bar/docs/url-schemes.md` |
 | `.bar` format, permissions, inputs, actions & Worker lifecycle | `https://metrix.bar/docs/bar-format.md` |
 | Render surfaces (tray, panel, window, widget, notch, overlay, popover) | `https://metrix.bar/docs/surfaces.md` |
 | Native UI components, `tw` styling, motion, events, charts & Canvas | `https://metrix.bar/docs/components.md` |
 | Runtime APIs (Fetch, WebSocket, sockets, DNS, OAuth, HTTP ingress, SQLite, IndexedDB, caches, files, Wasm, Crypto, Intl/Temporal, background) | `https://metrix.bar/docs/runtime-apis.md` |
 | System APIs (`<script apis>`, `$metrix.system`, notifications, clipboard, metrics, battery, media, inbox, audio, images/HTML/screenshots/OCR/barcode/face, capture, calendar, selection, BLE, HID) | `https://metrix.bar/docs/system-apis.md` |
 | Data & persistence guidelines (platform paths, storage rules, backups, uninstall cleanup) | `https://metrix.bar/docs/data-storage.md` |
-| Registries, `build.js` & `metrixbar://` install links | `https://metrix.bar/docs/registries.md` |
+| Registries & `build.js` | `https://metrix.bar/docs/registries.md` |
 | Official dashboard catalog & `.bar` sources | `https://metrix.bar/dashboards/index.json` |
 
 ## 1. Prepare and connect the app
 
 - Distinguish three states before acting: **not installed**, **installed but stopped**, and **running but disconnected**. Never reinstall an existing app.
 - If installation is needed and requested by the user, fetch `https://metrix.bar/docs/installation.md` and follow its live OS/CPU detection, `release-info.json` filtering (prefer `stable`; use `preview` only if requested), SHA-256 verification, and platform install steps. Never bypass OS protections or elevate privileges on your own.
-- If installed but stopped, launch it. If running but disconnected, ask the user to open **Agent**, enable **Enable local API**, confirm **Running**, and send **Copy Prompt** to this session. Never read private app config files to discover a token.
+- If installed but stopped, launch it. If running but disconnected, ask the user to click **Copy Prompt** at the top of **Overview** (or open **Agent**, confirm **Enable local API** is on and **Running**, and click **Copy Prompt**) and send it to this session. Never read private app config files to discover a token.
 - Connect using the exact loopback base URL and Bearer token from **Copy Prompt** (default port `6387` is only a preference). Never send an `Origin` header, and keep tokens/secrets out of source files, fixtures, logs, and replies.
 - Verify two conditions separately: unauthenticated `GET /v0/health` (reachability) followed by authenticated `GET /v0/dashboards` (authorization).
 
@@ -77,6 +78,6 @@ Separate dashboard errors (fixable via `/v0/validate`, `/v0/check`, and snapshot
 For app bugs, guide the user to send diagnostic logs themselves:
 
 1. Open Settings via `metrixbar://settings` (or **Settings** in the app).
-2. Go to **About → Feedback → Diagnostic Logs → Send Diagnostic Logs…** (users can expand **View Logs** to inspect).
-3. Click **Create Email Draft…** (encrypts locally, uploads to privatebin.net for 3 days, opens an email draft to `metrix.bar@agili.app`; use **Copy Details** if no mail client opens).
+2. Go to **About → Feedback → Diagnostic Logs** (users can expand **View Logs** to inspect).
+3. Click **Create Email Draft** (encrypts locally, uploads to privatebin.net for 3 days, opens an email draft to `metrix.bar@agili.app`; use **Copy Details** if no mail client opens).
 4. Give the user a short, secret-free summary (goal, observed behavior, and steps/requests made) to paste into the email. Never read private app logs, upload reports, or send email on the user's behalf.

@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (khazix d7d6b2b, matt de544d8) and regenerated the selection-preserving skills matrix.
+
 - `global/rules/tooling.md`, `shell.md`: add an explicit `mcp__anvil__*` vs `mcp__anvil-emacs-eval__*` server-prefix mapping and replace hook-based Git/curl redirect wording with direct zero-hook Anvil routing; regenerate `global/AGENTS.codex.md`.
 - Refreshed staged third-party skills (matt 9169c92) and regenerated the selection-preserving skills matrix.
 
