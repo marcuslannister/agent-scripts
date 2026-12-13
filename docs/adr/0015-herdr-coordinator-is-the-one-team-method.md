@@ -14,7 +14,7 @@ Reasons:
 ## Consequences
 
 - The coordinator does small lookups itself (paths and line numbers, about 3 at most). A larger exploration is a Herdr research task. Claude Code's built-in `Explore` is used again, but the coordinator does not depend on it.
-- `herdr-coordinator` pins no model. It asks the user once for each role in a session, with the table value and the account default as options, and keeps the answer in the decision table. On an account where the coordinator is not Claude, the account default comes first.
+- `herdr-coordinator` pins no model. It matches each task to a tier (basic, standard, advanced, expert, or reviewer). It asks the user once in a session whether the tiers use the Claude models of the table or the account default, and keeps the answer in the decision table. (Before 2026-12-12, it asked once for each role.) On an account where the coordinator is not Claude, the account default comes first.
 - The bug review comes from another vendor than the workers when possible: Codex, then Pi with an OpenAI model. If neither works, the review uses the account default, and the report says "same-vendor review".
 - Skills can still start built-in subagents (for example `mattpocock-skills:code-review`).
 - The global rule that asked for a model for each subagent type is removed from `tooling.md`, to keep the always-loaded context small. Outside the coordinator, subagents use the session model.

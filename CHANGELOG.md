@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `herdr-coordinator`: add a "Parallel code tasks" section (one worktree and branch for each task, merge one at a time after acceptance, conflicts go back to the original agent, a verification task on the merged result, cleanup without force). Each task file lists the files that the worker can and must not change, and a worker that cannot continue ends its round with a `BLOCKED: <reason>` summary. For one small task, the coordinator first asks whether a single agent is enough. Adapted from the `universal-swarm` gist.
+- `herdr-coordinator`: choose the worker by tier, not by role: basic (Haiku), standard (Sonnet), advanced (Opus: research, design, hard problems, frontend), and expert (Fable, only when the user names it). The coordinator asks once in a session, not once for each role. The reviewer is now Codex `gpt-6.3-astra` with medium effort; the Pi fallback stays on `gpt-6.2-astra`, the newest Astra that Pi offers.
 - `global/rules/tooling.md`, `shell.md`: route file disclosure, Elisp `sexp-*`, structured `data-*`, multi-file edits, `shell-run` compression, and `emacs-eval*` to Anvil by default when exposed, note zero-Bash-hook Claude Code vs CLI guard hooks, and regenerate `global/AGENTS.codex.md`.
 - Add the `code-simplification` skill from `addyosmani/agent-skills` (only that folder is staged) for Claude Code and Codex, as manual-only.
 - Refreshed staged third-party skills (khazix d7d6b2b, matt de544d8) and regenerated the selection-preserving skills matrix.
