@@ -73,7 +73,7 @@
 | `grilling` | mattpocock/skills | skill | N | Y | ~477 |
 | `handoff` | mattpocock/skills | skill | N | Y | ~284 |
 | `herdr` | herdrdev/herdr | skill | Y | Y | ~3792 |
-| `herdr-coordinator` | marcus | skill | Y | Y | ~10400 |
+| `herdr-coordinator` | marcus | skill | Y | Y | ~10416 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
 | `implement` | mattpocock/skills | skill | N | Y | ~168 |

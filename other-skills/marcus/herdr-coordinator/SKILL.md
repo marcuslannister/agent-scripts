@@ -36,7 +36,7 @@ Split by "which changes change together", not by the words of the request.
 
 - A task is one complete change that one agent can finish in one session and prove itself, with done criteria that another person can check.
 - Keep the same files, the two sides of one interface, and the same set of tests in one task. If you split them, two agents guess at each other's half-done work.
-- If the split gives only one task, and that task is a few steps, tell the user that a single agent is cheaper, and ask whether to continue with a coordinator.
+- If the split gives only one task, a coordinator adds only the independent review. Tell the user this. If the task is a few steps, or the user does not need that review, recommend a single agent, and ask whether to continue.
 
 Order:
 
