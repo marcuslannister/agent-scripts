@@ -19,6 +19,7 @@ unset CODEX_HOME # the nowledge patch reads it before ~/.codex
 unset NOWLEDGE_LEAN_CODEX NMEM_FULL_CONTEXT
 cp "$REPO_ROOT/agent-tooling/update-plugins.sh" \
   "$REPO_ROOT/agent-tooling/nowledge-lean-codex-pi.sh" \
+  "$REPO_ROOT/agent-tooling/update-codex-plugins.sh" \
   "$REPO_ROOT/agent-tooling/ponytail-lean-agy-pi.sh" "$FIXTURE/"
 
 cat > "$FIXTURE/sources.json" <<'JSON'
@@ -41,6 +42,14 @@ cat > "$FIXTURE/sources.json" <<'JSON'
       "plugin": {
         "name": "claude-mem",
         "marketplaces": { "claude": "thedotmack", "codex": "claude-mem-local" },
+        "codexUpgrade": "manual"
+      }
+    },
+    {
+      "id": "nowledge-mem",
+      "plugin": {
+        "name": "nowledge-mem",
+        "marketplaces": { "codex": "nowledge-community" },
         "codexUpgrade": "manual"
       }
     },
@@ -76,7 +85,7 @@ cat > "$BIN/codex" <<'BASH'
 printf '%s\n' "codex $*" >> "$PLUGIN_LOG"
 case "$*" in
   'plugin list --json -c features.remote_plugin=false')
-    printf '{"installed":[{"pluginId":"waza@waza","installed":true}]}\n'
+    printf '{"installed":[{"pluginId":"waza@waza","installed":true},{"pluginId":"nowledge-mem@nowledge-community","installed":true}]}\n'
     ;;
   *) exit 0 ;;
 esac
@@ -239,15 +248,27 @@ main(json.loads(sys.stdin.read()))
 PY
 codex_hook() { printf '%s' "$1" | python3 "$CODEX_HOOK"; }
 cp "$CODEX_HOOK" "$STATE/codex-hook.orig"
-# Default run: Codex trusts the whole plugin, so the patch is opt-in. The file
-# stays as it is, and one line says how to turn the patch on.
-PLUGIN_LOG="$PLUGIN_LOG" PATH="/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
+# The routine refresh leaves Codex alone even when the shell enables the patch.
+NOWLEDGE_LEAN_CODEX=1 PLUGIN_LOG="$PLUGIN_LOG" PATH="$BIN:$PATH" "$FIXTURE/update-plugins.sh" \
   > "$STATE/codexskip.out" 2>&1
 cmp -s "$CODEX_HOOK" "$STATE/codex-hook.orig" \
-  || { echo "FAIL: default run patched the Codex plugin" >&2; exit 1; }
-rg -F 'Codex: skipped' "$STATE/codexskip.out" | rg -F 'NOWLEDGE_LEAN_CODEX=1' >/dev/null
-# Opt-in run: patched, then already patched with no change.
-NOWLEDGE_LEAN_CODEX=1 bash "$FIXTURE/nowledge-lean-codex-pi.sh" | rg -Fx 'nowledge lean patch, Codex 9.9.9: patched' >/dev/null
+  || { echo "FAIL: routine refresh patched the Codex plugin" >&2; exit 1; }
+
+if rg -Fx 'codex plugin add nowledge-mem@nowledge-community' "$PLUGIN_LOG"; then
+  echo "FAIL: routine refresh reinstalled the Codex plugin" >&2
+  exit 1
+fi
+
+# The manual upgrade reapplies the opted-in patch before the approval reminder.
+NOWLEDGE_LEAN_CODEX=1 PLUGIN_LOG="$PLUGIN_LOG" PATH="$BIN:$PATH" \
+  bash "$FIXTURE/update-codex-plugins.sh" nowledge-mem > "$STATE/manual.out"
+rg -Fx 'codex plugin add nowledge-mem@nowledge-community' "$PLUGIN_LOG" >/dev/null
+rg -Fx 'nowledge lean patch, Codex 9.9.9: patched' "$STATE/manual.out" >/dev/null
+[ "$(tail -n 1 "$STATE/manual.out")" = 'Start Codex and use /hooks to review any hooks that need approval.' ]
+if rg -F 'nowledge lean patch, Pi:' "$STATE/manual.out"; then
+  echo "FAIL: manual Codex upgrade ran the Pi patch" >&2
+  exit 1
+fi
 cp "$CODEX_HOOK" "$STATE/codex-hook.once"
 NOWLEDGE_LEAN_CODEX=1 bash "$FIXTURE/nowledge-lean-codex-pi.sh" | rg -Fx 'nowledge lean patch, Codex 9.9.9: already patched' >/dev/null
 cmp -s "$CODEX_HOOK" "$STATE/codex-hook.once" \
@@ -260,9 +281,13 @@ codex_hook '{"hook_event_name":"SubagentStart"}' | rg -F 'subagent text' >/dev/n
 printf '%s' '{"hook_event_name":"UserPromptSubmit"}' | NMEM_FULL_CONTEXT=1 python3 "$CODEX_HOOK" \
   | rg -F 'per prompt text' >/dev/null
 printf '%s\n' 'print("upstream changed")' > "$CODEX_HOOK"
-NOWLEDGE_LEAN_CODEX=1 PLUGIN_LOG="$PLUGIN_LOG" PATH="/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
-  > "$STATE/codexlean.out" 2> "$STATE/codexlean.err"
-rg -F 'nowledge (Codex, Pi): lean context patch failed:' "$STATE/codexlean.err" | rg -F 'anchor not found' >/dev/null
+if NOWLEDGE_LEAN_CODEX=1 PLUGIN_LOG="$PLUGIN_LOG" PATH="$BIN:$PATH" \
+    bash "$FIXTURE/update-codex-plugins.sh" nowledge-mem > "$STATE/codexlean.out" 2> "$STATE/codexlean.err"; then
+  echo "FAIL: manual upgrade hid the patch failure" >&2
+  exit 1
+fi
+rg -F 'anchor not found' "$STATE/codexlean.err" >/dev/null
+rg -F '/hooks' "$STATE/codexlean.out" >/dev/null
 [ "$(cat "$CODEX_HOOK")" = 'print("upstream changed")' ] \
   || { echo "FAIL: codex lean patch edited a file without its anchor" >&2; exit 1; }
 # A name the inserted code uses is an anchor too: after a rename upstream the

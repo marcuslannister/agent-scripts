@@ -2,7 +2,7 @@
 # Patch the installed nowledge-mem plugins of Codex and Pi so each injects one
 # short search note instead of the Context Bundle. Codex adds nothing on each
 # prompt. Neither plugin has a switch for this. A plugin update replaces the
-# files, so update-plugins.sh runs this after the refresh. Same note as the
+# files, so each upgrade workflow reapplies its own patch. Same note as the
 # Claude patch (claude-code-settings hooks/nowledge-lean.sh).
 # The Codex part is opt-in (NOWLEDGE_LEAN_CODEX=1): Codex trusts the whole
 # plugin, so after the patch every Nowledge hook fails ("hook approval
@@ -14,10 +14,15 @@
 # file is skipped and the script exits 1, so update-plugins.sh warns. Then update the anchor.
 set -euo pipefail
 
-python3 - "${CODEX_HOME:-$HOME/.codex}" "$HOME/.pi/agent/npm/node_modules/nowledge-mem-pi" <<'PY'
+case "${1:-}" in
+    ""|--pi-only|--codex-only) ;;
+    *) echo "Usage: nowledge-lean-codex-pi.sh [--pi-only|--codex-only]" >&2; exit 2 ;;
+esac
+
+python3 - "${CODEX_HOME:-$HOME/.codex}" "$HOME/.pi/agent/npm/node_modules/nowledge-mem-pi" "${1:-}" <<'PY'
 import glob, json, os, shutil, sys
 
-codex_home, pi_root = sys.argv[1:3]
+codex_home, pi_root, mode = sys.argv[1:4]
 NOTE = ("[Nowledge Mem] Memory is available. For prior decisions, history, or "
         "continuation work, search first: nmem --json m search \"query\" -n 5, or "
         "nmem --json t search \"query\" --limit 5. If retrieval fails, say so. "
@@ -54,7 +59,9 @@ def patch(label, path, edits, needs=()):
 
 # Codex: SessionStart gets the note, UserPromptSubmit gets nothing. A thread
 # resume (resume_context) still goes through.
-if os.environ.get("NOWLEDGE_LEAN_CODEX") != "1":
+if mode == "--pi-only":
+    pass
+elif os.environ.get("NOWLEDGE_LEAN_CODEX") != "1":
     report("Codex", "skipped (Codex asks to approve the Nowledge hooks again after this patch; "
                     "set NOWLEDGE_LEAN_CODEX=1 to apply it)")
 else:
@@ -70,9 +77,14 @@ else:
     files = glob.glob(f"{codex_home}/plugins/cache/nowledge-community/nowledge-mem/*/hooks/nmem-context.py")
     if not files:
         report("Codex", f"not found (no nowledge-mem plugin under {codex_home}/plugins/cache)")
+        if mode == "--codex-only":
+            failed = True
     for path in files:
         patch("Codex " + path.split("/")[-3], path, [(old, new)],
               needs=("def _write_hook_response(", 'resume_context = ""'))
+
+if mode == "--codex-only":
+    sys.exit(1 if failed else 0)
 
 # Pi: the extension appends the bundle to the system prompt on every agent
 # start. Swap it for the note, and skip the nmem reads that fill the bundle.

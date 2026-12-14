@@ -70,7 +70,7 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 - Global `AGENTS.md`: replies use `■` for top-level list items and `•` for nested items, not `-` or `*`. Regenerated `global/AGENTS.codex.md`.
 
-- `sources.json` marks the `ponytail` and `nowledge-mem` Codex plugins `"codexUpgrade": "manual"`, so the routine refresh no longer reinstalls them. Each reinstall could change the plugin hooks, and then Codex asked to approve them again. The new `agent-tooling/upgrade-codex-plugins.sh` upgrades the manual Codex plugins when the user runs it.
+- `sources.json` marks the `ponytail` and `nowledge-mem` Codex plugins `"codexUpgrade": "manual"`, so the routine refresh no longer reinstalls them. Each reinstall could change the plugin hooks, and then Codex asked to approve them again. The new `agent-tooling/update-codex-plugins.sh` updates those plugins on demand. With `NOWLEDGE_LEAN_CODEX=1`, it reapplies the Nowledge Mem lean patch before the hook approval reminder. Routine updates apply the Nowledge Mem lean patch only to Pi.
 
 - Refreshed staged third-party skills (matt bbadaa6) and regenerated the selection-preserving skills matrix.
 
