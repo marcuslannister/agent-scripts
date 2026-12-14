@@ -16,7 +16,7 @@
 | `anvil-advanced-ops` | marcus | skill | Y | Y | ~1428 |
 | `asd-ste100-skill` | danyuchn/asd-ste100-skill | skill | Y | Y | ~4122 |
 | `ask-matt` | mattpocock/skills | skill | N | Y | ~3152 |
-| `autoreview` | steipete/agent-scripts | skill | N | N | ~4865 |
+| `autoreview` | steipete/agent-scripts | skill | N | N | ~4882 |
 | `beeper` | steipete/agent-scripts | skill | N | N | ~250 |
 | `behavior-validator` | steipete/agent-scripts | skill | N | N | ~939 |
 | `brand-guidelines` | anthropics/skills | skill | N | N | ~558 |
@@ -164,8 +164,9 @@
 | `ponytail:ponytail-audit` | DietrichGebert/ponytail | plugin | N | N | ~1362 |
 | `ponytail:ponytail-debt` | DietrichGebert/ponytail | plugin | N | N | ~450 |
 | `ponytail:ponytail-gain` | DietrichGebert/ponytail | plugin | N | N | ~504 |
-| `ponytail:ponytail-help` | DietrichGebert/ponytail | plugin | N | N | ~804 |
-| `ponytail:ponytail-review` | DietrichGebert/ponytail | plugin | N | N | ~1285 |
+| `ponytail:ponytail-help` | DietrichGebert/ponytail | plugin | N | N | ~848 |
+| `ponytail:ponytail-review` | DietrichGebert/ponytail | plugin | N | N | ~1328 |
+| `ponytail:ponytail-task-to-pr` | DietrichGebert/ponytail | plugin | N | N | ~2083 |
 | `pptx` | anthropics/skills | skill | N | N | ~7042 |
 | `pr` | mattpocock/skills | skill | N | N | ~1026 |
 | `project-structure` | steipete/agent-scripts | skill | N | N | ~1875 |
@@ -180,7 +181,7 @@
 | `rpi` | humanlayer/skills | skill | N | N | ~1339 |
 | `scaffold-exercises` | mattpocock/skills | skill | N | Y | ~897 |
 | `session-viewer` | steipete/agent-scripts | skill | N | N | ~1105 |
-| `setup-matt-pocock-skills` | mattpocock/skills | skill | N | Y | ~1861 |
+| `setup-matt-pocock-skills` | mattpocock/skills | skill | N | Y | ~1899 |
 | `setup-pre-commit` | mattpocock/skills | skill | N | Y | ~564 |
 | `setup-ts-deep-modules` | mattpocock/skills | skill | N | Y | ~1921 |
 | `show-me` | humanlayer/skills | skill | Y | Y | ~816 |
@@ -211,7 +212,7 @@
 | `swiftui-liquid-glass` | steipete/agent-scripts | skill | N | N | ~913 |
 | `swiftui-performance-audit` | steipete/agent-scripts | skill | N | N | ~1317 |
 | `swiftui-view-refactor` | steipete/agent-scripts | skill | N | N | ~1149 |
-| `tdd` | mattpocock/skills | skill | N | Y | ~905 |
+| `tdd` | mattpocock/skills | skill | N | Y | ~979 |
 | `teach` | mattpocock/skills | skill | N | Y | ~2433 |
 | `telecrawl` | steipete/agent-scripts | skill | N | N | ~416 |
 | `theme-factory` | anthropics/skills | skill | N | N | ~781 |
@@ -228,7 +229,7 @@
 | `visual-pr` | humanlayer/skills | skill | N | N | ~844 |
 | `vm-lab` | steipete/agent-scripts | skill | N | N | ~1828 |
 | `wait-what` | mattpocock/skills | skill | N | Y | ~99 |
-| `wayfinder` | mattpocock/skills | skill | N | Y | ~3064 |
+| `wayfinder` | mattpocock/skills | skill | N | Y | ~3067 |
 | `web-artifacts-builder` | anthropics/skills | skill | N | N | ~768 |
 | `webapp-testing` | anthropics/skills | skill | N | N | ~965 |
 | `whatsapp` | steipete/agent-scripts | skill | N | N | ~935 |
@@ -242,7 +243,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=233 both=8 claude_only=1 codex_only=35 total_claude=9 total_codex=43 -->
+<!-- total=234 both=8 claude_only=1 codex_only=35 total_claude=9 total_codex=43 -->
 
 ## Enable-state
 

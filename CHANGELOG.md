@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (matt dc4eb4d) and regenerated the selection-preserving skills matrix.
+
 - `global/rules/shell.md`, `tooling.md`, `docs/update-hook-repos-windows.md`: drop retired CLI-guard-hook notes now that Claude Code, Codex, Pi, and Antigravity all run without PreToolUse Bash guard hooks, update the `pi-settings` self-check command to `context-handoff/test.ts`, and regenerate `global/AGENTS.codex.md`.
 - `herdr-coordinator`: add a "Parallel code tasks" section (one worktree and branch for each task, merge one at a time after acceptance, conflicts go back to the original agent, a verification task on the merged result, cleanup without force). Each task file lists the files that the worker can and must not change, and a worker that cannot continue ends its round with a `BLOCKED: <reason>` summary. When the split gives only one task, the coordinator says that it adds only the independent review, and recommends a single agent for a few steps or when the user does not need that review. Adapted from the `universal-swarm` gist.
 - `herdr-coordinator`: choose the worker by tier, not by role: basic (Haiku), standard (Sonnet), advanced (Opus: research, design, hard problems, frontend), and expert (Fable, only when the user names it). The coordinator asks once in a session, not once for each role. The reviewer is now Codex `gpt-6.3-astra` with medium effort; the Pi fallback stays on `gpt-6.2-astra`, the newest Astra that Pi offers.
