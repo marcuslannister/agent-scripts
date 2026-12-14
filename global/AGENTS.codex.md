@@ -135,19 +135,15 @@ Example:
 
 ## Tools
 
-- A multi-line `sd -F` can match nothing and still exit 0. Use `mcp__anvil-emacs-eval__file-replace-string` or `Edit` for multi-line text; CLI guard hooks (where enabled) block a newline inside a quoted `sd` pattern.
+- A multi-line `sd -F` can match nothing and still exit 0. Use `mcp__anvil-emacs-eval__file-replace-string` or `Edit` for multi-line text.
 - For a `sd` pattern that starts with `-`, put `--` before the pattern: `sd -F -- '-L lisp' '-L user-lisp' file`.
 - macOS `/usr/bin/curl` (SecureTransport) has no `--tlsv1.3` and exits 4, so a loop over it reports every host as failed. Test TLS 1.3 with `openssl s_client -tls1_3`, or Python `ssl`. Count the failure types before you trust a result of zero passes.
 - `stat` is GNU coreutils here: use `stat -c %y file` for the modification time. `stat -f` prints file system status, not file data.
 
 ## ssh
 
-- Over `ssh`, the hook does not check the remote command. If the remote host lacks `rg`, `fd`, `sd`, or `eza`, use `grep`, `find`, `sed`, and `ls` there.
-- Write a remote script that uses `grep` or `find` to a file with the file tool, then run `ssh host sh -s < file`. The hook reads these words inside a heredoc body as commands and blocks the whole command.
-
-## CLI guard hooks
-
-- In CLIs that run the modern-CLI hook (Codex and Antigravity; Claude Code uses static `permissions` without a Bash hook), the hook blocks `grep` at the start of each command segment (after `;`, `&&`, `||`, or a newline). `grep` after `|` stays allowed. It rewrites a simple `find -name`, `sed -i`, or `ls` (flags `l a A 1 h` and one path) to `fd`, `sd`, or `eza`. Any other `ls` runs as typed. Choose modern tools directly in every CLI; use a classic tool only when the modern tool cannot do the task safely or exactly.
+- If a remote host lacks `rg`, `fd`, `sd`, or `eza`, use `grep`, `find`, `sed`, and `ls` there.
+- For multi-step remote scripts, write the script to a local scratch file and run `ssh host sh -s < file` instead of quoting nested shell escapes inline.
 
 ## Anvil org module
 
@@ -185,7 +181,7 @@ When `mcp__anvil-emacs-eval__*` is exposed, prefer Anvil edit tools over built-i
 - Plain HTTP GET or HEAD: prefer `mcp__anvil-emacs-eval__http-fetch`, `mcp__anvil-emacs-eval__http-fetch-batch`, or `mcp__anvil-emacs-eval__http-head`. Keep `curl` when you need flags `http-fetch` lacks (`-H`, `-m`, `-o`, `-w`, `-6`, `--resolve`).
 - Emacs evaluation and cron: run fast (`<1s`) queries with `mcp__anvil__emacs-eval` or `mcp__anvil__nelisp-eval` (do not spawn `emacsclient -e` in `Bash`). Run operations that can take `>=1s` with `mcp__anvil__emacs-eval-async`, and poll `mcp__anvil__emacs-eval-jobs` and `mcp__anvil__emacs-eval-result`. Check `mcp__anvil-emacs-eval__cron-list`, `mcp__anvil-emacs-eval__cron-status`, and `mcp__anvil-emacs-eval__cron-run` before writing ad-hoc check scripts. Use the `anvil-advanced-ops` skill for worker pools and heavy jobs.
 - Verbose foreground commands: when `mcp__anvil-emacs-eval__shell-run` or `mcp__anvil-emacs-eval__shell-tee-grep` is exposed, prefer them over `Bash` for noisy foreground runs (`pytest`, `ert-batch`, `emacs-batch`, `make`, `git diff`, `rg`, `gh`), and recover raw output only when needed via `mcp__anvil-emacs-eval__shell-tee-get`. Compress large non-shell payloads with `mcp__anvil-emacs-eval__context-compress` and `mcp__anvil-emacs-eval__context-retrieve`. Every Git, secret, and file-deletion rule applies equally to `shell-run` and `Bash`. Keep `Bash` for background jobs (`run_in_background: true`), interactive tools, or runtimes without Anvil.
-- Modern CLI tools: use `rg`, `fd`, `sd`, and `eza`, not `grep`, `find`, `sed -i`, or `ls`. Where CLI guard hooks run, a blocked command does not run at all: fix it and rerun. Use `sd` only for one-line patterns. Delete files with `trash <path>`; `rm`, `mv`, and `cp` are interactive aliases (`rm -i`, `mv -i`, `cp -av`) and hang when the target exists. Details: [shell.md](~/.claude/agent-rules/shell.md).
+- Modern CLI tools: use `rg`, `fd`, `sd`, and `eza`, not `grep`, `find`, `sed -i`, or `ls` (except `grep` after `|` when needed, or when the modern tool cannot express the exact operation). Use `sd` only for one-line patterns. Delete files with `trash <path>`; `rm`, `mv`, and `cp` are interactive aliases (`rm -i`, `mv -i`, `cp -av`) and hang when the target exists. Details: [shell.md](~/.claude/agent-rules/shell.md).
 
 ## Route work
 

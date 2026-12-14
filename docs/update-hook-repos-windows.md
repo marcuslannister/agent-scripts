@@ -12,7 +12,7 @@ Since 2026-11-24, `main` of the three hook repos has the cross-platform fixes (G
    - Run `git switch main` and `git pull --ff-only`. Report the HEAD SHA.
 2. Run the self-checks and report the passed and failed counts:
    - `bash hooks/test-hooks.sh` in `claude-code-settings` and in `codex-settings`.
-   - `node agent/extensions/claude-hooks-guard/test.ts` in `pi-settings`.
+   - `node agent/extensions/context-handoff/test.ts` in `pi-settings`.
 3. Run `SSH_CLIENT=x bash -c 'echo ok' | od -c`. If the output has ESC bytes (`033`), `~/.bashrc` prints text in non-interactive shells. Then every hook output is broken, and Claude Code ignores block decisions. Show `~/.bashrc` and propose `[[ $- != *i* ]] && return` as its first line, with a backup. Do not edit it without the user's OK.
 4. In `codex-settings`, run `bash hooks/install.sh`. Then tell the user to open Codex and run `/hooks` to trust the hooks. Reason: Codex skips untrusted hooks with no warning.
 
