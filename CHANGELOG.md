@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `agent-tooling/update-agents.sh` (run by `update-local.sh`): skip the Pi CLI step on Windows. It no longer installs a missing Pi or runs `pi update` there, as it already skips `agy`. `tests/update-agents-test.sh` covers an installed Pi and a missing Pi on Windows, and the install on Linux.
+
 - Refreshed staged third-party skills (matt dc4eb4d) and regenerated the selection-preserving skills matrix.
 
 - `global/rules/shell.md`, `tooling.md`, `docs/update-hook-repos-windows.md`: drop retired CLI-guard-hook notes now that Claude Code, Codex, Pi, and Antigravity all run without PreToolUse Bash guard hooks, update the `pi-settings` self-check command to `context-handoff/test.ts`, and regenerate `global/AGENTS.codex.md`.

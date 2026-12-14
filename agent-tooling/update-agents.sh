@@ -162,7 +162,9 @@ else
 fi
 
 section "Pi CLI"
-if ! command -v pi >/dev/null 2>&1; then
+if $windows; then
+  info "pi skipped on Windows"
+elif ! command -v pi >/dev/null 2>&1; then
   info "pi not found; installing"
   if curl -fsSL https://pi.dev/install.sh | sh \
     && command -v pi >/dev/null 2>&1; then
