@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (matt 665a2d0) and regenerated the selection-preserving skills matrix. `setup-pre-commit` is now deselected for Codex, because `mattpocock/skills` dropped it and distribute stopped on the missing source.
+
 - `agent-tooling/test-skill-topology-policy`: allow `update-codex-plugins.sh` as a public updater. ADR-0009 names it as the user-run helper for manual-upgrade Codex plugins, and the rename from `upgrade-codex-plugins.sh` made `verify.sh` fail, so `update-all.sh` could not ship.
 
 - `herdr-coordinator`: the second review runs the repository's own reviewer agent for the language of the diff (for example `elisp-reviewer`) when the repository has one. A new paragraph in step 1 covers the review of a change that is already in the working tree (base `HEAD`, no task branch, rework by a new Standard worker, one-task rules in the task file). Step 1 gives a short `jq` form of `herdr agent list`.

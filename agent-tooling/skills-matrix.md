@@ -2,9 +2,9 @@
 
 | Availability | Claude | Codex |
 |---|---|---|
-| Total | 9 | 43 |
+| Total | 9 | 42 |
 | Shared | 8 | 8 |
-| Agent-only | 1 | 35 |
+| Agent-only | 1 | 34 |
 
 | Skill | Source | Type | Claude | Codex | ~Tokens |
 |---|---|---|---|---|---|
@@ -31,7 +31,7 @@
 | `clawsweeper-status` | steipete/agent-scripts | skill | N | N | ~971 |
 | `clickclack` | steipete/agent-scripts | skill | N | N | ~710 |
 | `cloudflare-registrar` | steipete/agent-scripts | skill | N | N | ~372 |
-| `code-review` | mattpocock/skills | skill | N | Y | ~1669 |
+| `code-review` | mattpocock/skills | skill | N | Y | ~1660 |
 | `code-simplification` | addyosmani/agent-skills | skill | Y | Y | ~3417 |
 | `codebase-design` | mattpocock/skills | skill | N | Y | ~1516 |
 | `codex-debugging` | steipete/agent-scripts | skill | N | N | ~265 |
@@ -73,13 +73,13 @@
 | `grilling` | mattpocock/skills | skill | N | Y | ~477 |
 | `handoff` | mattpocock/skills | skill | N | Y | ~284 |
 | `herdr` | herdrdev/herdr | skill | Y | Y | ~3792 |
-| `herdr-coordinator` | marcus | skill | Y | Y | ~10416 |
+| `herdr-coordinator` | marcus | skill | Y | Y | ~10628 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
 | `implement` | mattpocock/skills | skill | N | Y | ~168 |
 | `implement-spec` | mattpocock/skills | skill | N | N | ~746 |
 | `improve-claude-md` | humanlayer/skills | skill | N | N | ~2351 |
-| `improve-codebase-architecture` | mattpocock/skills | skill | N | Y | ~1491 |
+| `improve-codebase-architecture` | mattpocock/skills | skill | N | Y | ~1493 |
 | `instruments-profiling` | steipete/agent-scripts | skill | N | N | ~936 |
 | `internal-comms` | anthropics/skills | skill | N | N | ~377 |
 | `khazix-writer` | KKKKhazix/khazix-skills | skill | N | N | ~2394 |
@@ -136,7 +136,7 @@
 | `mattpocock-skills:writing-great-skills` | mattpocock/skills | plugin | N | N | ~2332 |
 | `mattpocock-skills:writing-shape` | mattpocock/skills | plugin | N | N | ~1479 |
 | `mcp-builder` | anthropics/skills | skill | N | N | ~2773 |
-| `metrix-bar` | metrixbar | skill | Y | Y | ~2420 |
+| `metrix-bar` | metrixbar | skill | Y | Y | ~2877 |
 | `migrate-to-shoehorn` | mattpocock/skills | skill | N | Y | ~697 |
 | `nano-banana-pro` | steipete/agent-scripts | skill | N | N | ~1411 |
 | `narrow-react-prop-types` | humanlayer/skills | skill | N | N | ~1941 |
@@ -182,7 +182,7 @@
 | `scaffold-exercises` | mattpocock/skills | skill | N | Y | ~897 |
 | `session-viewer` | steipete/agent-scripts | skill | N | N | ~1105 |
 | `setup-matt-pocock-skills` | mattpocock/skills | skill | N | Y | ~1899 |
-| `setup-pre-commit` | mattpocock/skills | skill | N | Y | ~564 |
+| `setup-pre-commit` | mattpocock/skills | skill | N | N | ~564 |
 | `setup-ts-deep-modules` | mattpocock/skills | skill | N | Y | ~1921 |
 | `show-me` | humanlayer/skills | skill | Y | Y | ~816 |
 | `skill-cleaner` | steipete/agent-scripts | skill | N | N | ~1045 |
@@ -213,7 +213,7 @@
 | `swiftui-performance-audit` | steipete/agent-scripts | skill | N | N | ~1317 |
 | `swiftui-view-refactor` | steipete/agent-scripts | skill | N | N | ~1149 |
 | `tdd` | mattpocock/skills | skill | N | Y | ~979 |
-| `teach` | mattpocock/skills | skill | N | Y | ~2433 |
+| `teach` | mattpocock/skills | skill | N | Y | ~2444 |
 | `telecrawl` | steipete/agent-scripts | skill | N | N | ~416 |
 | `theme-factory` | anthropics/skills | skill | N | N | ~781 |
 | `things-todo` | steipete/agent-scripts | skill | N | N | ~709 |
@@ -243,7 +243,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=234 both=8 claude_only=1 codex_only=35 total_claude=9 total_codex=43 -->
+<!-- total=234 both=8 claude_only=1 codex_only=34 total_claude=9 total_codex=42 -->
 
 ## Enable-state
 
@@ -253,8 +253,8 @@ Config truth on this machine, point-in-time (mutable — retoggling a plugin cha
 |---|---|---|
 | Enabled | 1 | 0 |
 | Disabled | 0 | 0 |
-| Always-on | 8 | 43 |
-| Total | 9 | 43 |
+| Always-on | 8 | 42 |
+| Total | 9 | 42 |
 
 ## Repos
 

@@ -27,10 +27,11 @@ Fetch the full Markdown page for the task at hand; use `https://metrix.bar/docs/
 | Render surfaces (tray, panel, window, widget, notch, overlay, popover) | `https://metrix.bar/docs/surfaces.md` |
 | Native UI components, `tw` styling, motion, events, charts & Canvas | `https://metrix.bar/docs/components.md` |
 | Runtime APIs (Fetch, WebSocket, sockets, DNS, OAuth, HTTP ingress, SQLite, IndexedDB, caches, files, Wasm, Crypto, Intl/Temporal, background) | `https://metrix.bar/docs/runtime-apis.md` |
-| System APIs (`<script apis>`, `$metrix.system`, notifications, clipboard, metrics, battery, media, inbox, audio, images/HTML/screenshots/OCR/barcode/face, capture, calendar, selection, BLE, HID) | `https://metrix.bar/docs/system-apis.md` |
+| System APIs (`<script apis>`, `$metrix.system`, desktop queries/watches/controls, notifications, clipboard, metrics, battery, media, inbox, audio/peaks/Now Playing, images/HTML/PDF/print/screenshots/video/OCR/barcode/face, capture, calendar, contacts, selection, BLE, HID, serial, mDNS, gamepad) | `https://metrix.bar/docs/system-apis.md` |
 | Data & persistence guidelines (platform paths, storage rules, backups, uninstall cleanup) | `https://metrix.bar/docs/data-storage.md` |
 | Registries & `build.js` | `https://metrix.bar/docs/registries.md` |
 | Official dashboard catalog & `.bar` sources | `https://metrix.bar/dashboards/index.json` |
+| Diagnostic profile scripts (macOS/Linux · Windows) | `https://metrix.bar/diagnose.sh` · `https://metrix.bar/diagnose.ps1` |
 
 ## 1. Prepare and connect the app
 
@@ -73,11 +74,16 @@ Fetch `https://metrix.bar/docs/local-api.md` for exact request/response formats 
 
 ## 5. Report app problems
 
-Separate dashboard errors (fixable via `/v0/validate`, `/v0/check`, and snapshot `status`/`error`) from app bugs (crashes, missing tray/window/notch/widget, install/update failures, or unexpected Local API 5xx).
+Separate dashboard errors (fixable via `/v0/validate`, `/v0/check`, and snapshot `status`/`error`) from app bugs (crashes, missing tray/window/notch/widget, companion setup issues, install/update failures, or unexpected Local API 5xx).
 
-For app bugs, guide the user to send diagnostic logs themselves:
+For app bugs, help the user attach **both** a redacted **diagnostic profile** and the app's **diagnostic logs** in one support email:
 
-1. Open Settings via `metrixbar://settings` (or **Settings** in the app).
-2. Go to **About → Feedback → Diagnostic Logs** (users can expand **View Logs** to inspect).
-3. Click **Create Email Draft** (encrypts locally, uploads to privatebin.net for 3 days, opens an email draft to `metrix.bar@agili.app`; use **Copy Details** if no mail client opens).
-4. Give the user a short, secret-free summary (goal, observed behavior, and steps/requests made) to paste into the email. Never read private app logs, upload reports, or send email on the user's behalf.
+1. **Generate the diagnostic profile** (only after user confirmation; never run remote scripts or upload silently):
+   - **macOS / Linux**: Download `https://metrix.bar/diagnose.sh` so the user can inspect it, then run it (`curl -fsSL https://metrix.bar/diagnose.sh -o metrix-diagnose.sh && bash metrix-diagnose.sh`). Pass `--no-upload` to review the redacted JSON locally first, or `--upload` once the user approves PrivateBin v2 upload.
+   - **Windows (PowerShell)**: Download `https://metrix.bar/diagnose.ps1` (`Invoke-WebRequest -Uri https://metrix.bar/diagnose.ps1 -OutFile metrix-diagnose.ps1`), let the user inspect it, then run `powershell -ExecutionPolicy Bypass -File .\metrix-diagnose.ps1` (supports `-NoUpload` for local review and `-Upload` once approved).
+   - The script collects a privacy-redacted JSON profile (OS/display, install/signature, `metrixbar doctor`, directory health, companion status, allowlisted config summary, external reachability, and unauthenticated local API health—excluding secrets, tokens, dashboard inputs/source, custom names, hostnames, usernames, and private logs). When approved, it encrypts locally using PrivateBin v2 (3-day expiry) and prints a **Diagnostic profile** URL and password.
+2. **Export diagnostic logs from the app**:
+   - Open Settings via `metrixbar://settings` (or **Settings** in the app).
+   - Go to **About → Feedback → Diagnostic Logs** (users can expand **View Logs** to inspect).
+   - Click **Create Email Draft** (encrypts audited app logs locally, uploads to privatebin.net for 3 days, opens an email draft to `metrix.bar@agili.app`; use **Copy Details** if no mail client opens).
+3. **Send together**: Give the user a short, secret-free problem summary (goal, observed behavior, and steps/requests made) to paste into that email draft alongside the **Diagnostic profile** URL + password (or attach the local redacted JSON if they chose `--no-upload` / `-NoUpload`). Never read private app logs, extract tokens/secrets, upload reports without consent, or send email on the user's behalf.
