@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `herdr-coordinator`: the second review runs the repository's own reviewer agent for the language of the diff (for example `elisp-reviewer`) when the repository has one. A new paragraph in step 1 covers the review of a change that is already in the working tree (base `HEAD`, no task branch, rework by a new Standard worker, one-task rules in the task file). Step 1 gives a short `jq` form of `herdr agent list`.
+
 - `agent-tooling/update-agents.sh` (run by `update-local.sh`): skip the Pi CLI step on Windows. It no longer installs a missing Pi or runs `pi update` there, as it already skips `agy`. `tests/update-agents-test.sh` covers an installed Pi and a missing Pi on Windows, and the install on Linux.
 
 - Refreshed staged third-party skills (matt dc4eb4d) and regenerated the selection-preserving skills matrix.
