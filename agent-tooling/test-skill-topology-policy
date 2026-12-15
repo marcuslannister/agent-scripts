@@ -26,7 +26,7 @@ for candidate in "$TOOLING"/update-*.sh; do
   [ -e "$candidate" ] || continue
   name="${candidate##*/}"
   case "$name" in
-    update-agents.sh|update-all.sh|update-local.sh|update-plugins.sh|update-skill-topology.sh) ;;
+    update-agents.sh|update-all.sh|update-codex-plugins.sh|update-local.sh|update-plugins.sh|update-skill-topology.sh) ;;
     *) fail "unexpected public updater: $name" ;;
   esac
 done
