@@ -55,7 +55,12 @@ When building or substantially changing a dashboard:
 1. **Read the live docs in full**: Always fetch `bar-format.md` and `components.md` completely (if tool output is truncated, keep reading to the end). Also fetch `surfaces.md`, `runtime-apis.md`, `system-apis.md`, `data-storage.md`, or `registries.md` whenever the dashboard uses those features. When connected, cross-check against authenticated `GET /v0/types`; if disconnected, note that runtime compatibility still needs verification against the app.
 2. **Follow the user data & persistence guidelines (`data-storage.md`)**: Keep credentials strictly in `type="secret"` inputs (never in `.bar` source, ordinary inputs, `localStorage`, `SQLite`, `IndexedDB`, `caches`, or logs); expose user-configurable options via `<inputs>` rather than hidden `localStorage` keys; match each storage API to its role (`localStorage` for small sync UI state, `SQLite`/`IndexedDB` for bounded structured data with idempotent schema migrations, `caches` for rebuildable responses/media); and make dashboards start cleanly from empty storage after data cleanup.
 3. **Inspect relevant official `.bar` files in full**: Pick 1–2 matching official dashboards from `dashboards/index.json` to check idiomatic layout, state, and interaction patterns without treating them as a ceiling or copying unrelated credentials/logic.
-4. **Confirm a concise design with the user** (skip only if already approved):
+4. **Apply UI polish invariants**:
+   - Use native `tooltip` (not `TooltipBase`) only for icon-only buttons, shortcuts, disabled explanations, or truncated text; omit redundant tooltips and unnecessary nested `border` rings.
+   - Give hovered rows proper padding and gaps, wrap trailing row actions inside the row's hover container, and never attach `hover` to static or `disabled: true` nodes.
+   - Give every non-separator `tray.menu` item a stable `id` and `icon` (`ri:` or `currentColor` SVG data URI), avoid leading/trailing/consecutive separators, and leave `CmdOrCtrl+,` to the host's dashboard settings shortcut.
+   - Probe `$metrix.caniuse("fetch.progress")` and use `fetch` `onUploadProgress` / `onDownloadProgress` for large transfers; avoid filler subtitles or hardcoded multi-level settings paths (use `$metrix.settings.open` instead).
+5. **Confirm a concise design with the user** (skip only if already approved):
    - Tray metric/icon and any extra surfaces (widget, notch, window style, overlay)
    - Panel hierarchy, native components, and key interactions
    - Loading, empty, error states, and theme adaptation
@@ -84,6 +89,16 @@ For app bugs, help the user attach **both** a redacted **diagnostic profile** an
    - The script collects a privacy-redacted JSON profile (OS/display, install/signature, `metrixbar doctor`, directory health, companion status, allowlisted config summary, external reachability, and unauthenticated local API health—excluding secrets, tokens, dashboard inputs/source, custom names, hostnames, usernames, and private logs). When approved, it encrypts locally using PrivateBin v2 (3-day expiry) and prints a **Diagnostic profile** URL and password.
 2. **Export diagnostic logs from the app**:
    - Open Settings via `metrixbar://settings` (or **Settings** in the app).
-   - Go to **About → Feedback → Diagnostic Logs** (users can expand **View Logs** to inspect).
+   - Go to **Privacy & Diagnostics → Diagnostic Logs** and click **Send Diagnostic Logs** (users can expand **View Logs** to inspect).
    - Click **Create Email Draft** (encrypts audited app logs locally, uploads to privatebin.net for 3 days, opens an email draft to `metrix.bar@agili.app`; use **Copy Details** if no mail client opens).
 3. **Send together**: Give the user a short, secret-free problem summary (goal, observed behavior, and steps/requests made) to paste into that email draft alongside the **Diagnostic profile** URL + password (or attach the local redacted JSON if they chose `--no-upload` / `-NoUpload`). Never read private app logs, extract tokens/secrets, upload reports without consent, or send email on the user's behalf.
+
+## 6. Share reusable dashboards (optional)
+
+After finishing a new or polished dashboard, use your judgment to decide whether to briefly invite the user to share it with the community registry **Awesome.Metrix.Bar** (`https://awesome.metrix.bar/`) via a GitHub issue (`https://github.com/agili-app/Awesome.Metrix.Bar/issues/new`). Skipping this reminder is completely fine—default to staying quiet unless the dashboard is clearly reusable.
+
+- **When to mention it (briefly, once)**: The dashboard has clear general value for other users—for example, it integrates with a public API / widely used service or provides a general-purpose desktop utility—and keeps user-specific configuration and credentials cleanly parameterized in `<inputs>` (with `type="secret"` for secrets).
+- **When NOT to mention it**:
+  - **Never** suggest sharing anything involving user privacy, personal data, private/internal/company APIs or hosts, private workflows, or embedded credentials/secrets.
+  - Skip single-purpose personal dashboards, one-off scripts, or narrow customizations unlikely to help others.
+- **How to mention it**: Keep it to one short, non-intrusive sentence suggesting they can open an issue at `https://github.com/agili-app/Awesome.Metrix.Bar/issues/new` with their repository or `.bar` details (after verifying no personal data or secrets are included). Never create or submit an issue on the user's behalf without explicit permission.

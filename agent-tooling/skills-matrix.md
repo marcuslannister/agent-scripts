@@ -58,6 +58,7 @@
 | `dx:reddit-fetch` | ykdojo | plugin | N | N | ~1369 |
 | `dx:review-claudemd` | ykdojo | plugin | N | N | ~676 |
 | `dx:version-check` | ykdojo | plugin | N | N | ~1836 |
+| `ea` | mattpocock/skills | skill | N | N | ~1133 |
 | `eli5` | anthropics/claude-plugins-community | plugin | Y | N | ~88 |
 | `eli5` | marcus | skill | N | Y | ~88 |
 | `fleet-maintenance` | steipete/agent-scripts | skill | N | N | ~4819 |
@@ -76,7 +77,7 @@
 | `herdr-coordinator` | marcus | skill | Y | Y | ~10628 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
-| `implement` | mattpocock/skills | skill | N | Y | ~168 |
+| `implement` | mattpocock/skills | skill | N | Y | ~174 |
 | `implement-spec` | mattpocock/skills | skill | N | N | ~746 |
 | `improve-claude-md` | humanlayer/skills | skill | N | N | ~2351 |
 | `improve-codebase-architecture` | mattpocock/skills | skill | N | Y | ~1493 |
@@ -136,7 +137,7 @@
 | `mattpocock-skills:writing-great-skills` | mattpocock/skills | plugin | N | N | ~2332 |
 | `mattpocock-skills:writing-shape` | mattpocock/skills | plugin | N | N | ~1479 |
 | `mcp-builder` | anthropics/skills | skill | N | N | ~2773 |
-| `metrix-bar` | metrixbar | skill | Y | Y | ~2877 |
+| `metrix-bar` | metrixbar | skill | Y | Y | ~3458 |
 | `migrate-to-shoehorn` | mattpocock/skills | skill | N | Y | ~697 |
 | `nano-banana-pro` | steipete/agent-scripts | skill | N | N | ~1411 |
 | `narrow-react-prop-types` | humanlayer/skills | skill | N | N | ~1941 |
@@ -181,7 +182,7 @@
 | `rpi` | humanlayer/skills | skill | N | N | ~1339 |
 | `scaffold-exercises` | mattpocock/skills | skill | N | Y | ~897 |
 | `session-viewer` | steipete/agent-scripts | skill | N | N | ~1105 |
-| `setup-matt-pocock-skills` | mattpocock/skills | skill | N | Y | ~1899 |
+| `setup-matt-pocock-skills` | mattpocock/skills | skill | N | Y | ~1883 |
 | `setup-pre-commit` | mattpocock/skills | skill | N | N | ~564 |
 | `setup-ts-deep-modules` | mattpocock/skills | skill | N | Y | ~1921 |
 | `show-me` | humanlayer/skills | skill | Y | Y | ~816 |
@@ -222,14 +223,14 @@
 | `to-tickets` | mattpocock/skills | skill | N | Y | ~1441 |
 | `triage` | mattpocock/skills | skill | N | Y | ~1639 |
 | `tsk-cli` | smarzban/tsk | skill | N | N | ~3462 |
-| `tsk-coordinator` | smarzban/tsk | skill | N | N | ~2504 |
+| `tsk-coordinator` | smarzban/tsk | skill | N | N | ~2511 |
 | `twilio-sms` | steipete/agent-scripts | skill | N | N | ~1060 |
 | `video-transcript-downloader` | steipete/agent-scripts | skill | N | N | ~558 |
 | `visual-explainer` | nicobailon/visual-explainer | skill | N | N | ~2181 |
 | `visual-pr` | humanlayer/skills | skill | N | N | ~844 |
 | `vm-lab` | steipete/agent-scripts | skill | N | N | ~1828 |
 | `wait-what` | mattpocock/skills | skill | N | Y | ~99 |
-| `wayfinder` | mattpocock/skills | skill | N | Y | ~3067 |
+| `wayfinder` | mattpocock/skills | skill | N | Y | ~3113 |
 | `web-artifacts-builder` | anthropics/skills | skill | N | N | ~768 |
 | `webapp-testing` | anthropics/skills | skill | N | N | ~965 |
 | `whatsapp` | steipete/agent-scripts | skill | N | N | ~935 |
@@ -243,7 +244,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=234 both=8 claude_only=2 codex_only=34 total_claude=10 total_codex=42 -->
+<!-- total=235 both=8 claude_only=2 codex_only=34 total_claude=10 total_codex=42 -->
 
 ## Enable-state
 

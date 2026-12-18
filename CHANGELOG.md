@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (danyuchn 3ff5599, matt 349eb10, smarzban 17be1cb) and regenerated the selection-preserving skills matrix.
+
 - Refreshed staged third-party skills (matt 665a2d0) and regenerated the selection-preserving skills matrix. `setup-pre-commit` is now deselected for Codex, because `mattpocock/skills` dropped it and distribute stopped on the missing source.
 
 - `agent-tooling/test-skill-topology-policy`: allow `update-codex-plugins.sh` as a public updater. ADR-0009 names it as the user-run helper for manual-upgrade Codex plugins, and the rename from `upgrade-codex-plugins.sh` made `verify.sh` fail, so `update-all.sh` could not ship.
