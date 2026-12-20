@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Rename `CONTEXT.md` to `GLOSSARY.md`, the current name that the Matt Pocock skills use. `global/AGENTS.md` now tells agents in all projects to read `GLOSSARY.md`.
+
 - `anvil-advanced-ops`: remove the permission to use the built-in org tools. The next paragraph and `global/rules/tooling.md` say that these tools are off.
 
 - `global/AGENTS.md`: remove the Tools pointer, because Claude Code always imports `tooling.md`, and remove the note about generated Codex instructions, because the build strips that section. Agents no longer have a standing rule to review their diff, but they still mark each statement that they could not confirm. Regenerate `global/AGENTS.codex.md`. `context-audit`: remove the History section and an old token count.

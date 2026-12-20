@@ -38,7 +38,7 @@ The commands are for Git Bash. Claude Code runs its Bash tool in Git Bash. Codex
    ```
 
    Work only in `~/Projects/agent-scripts-check`. `agent-scripts` tracks 10 links in `hooks/`. If `git status` shows them as changed right after the checkout, this session cannot make links. Do not commit them, and record this as the first result for check 2.
-2. Read `CLAUDE.md`, `CONTEXT.md`, `docs/adr/0013-global-rules-and-own-skills-live-in-global.md`, the section "Global rules and skills on a Windows PC (no `home` clone)" in `docs/windows.md`, and `global/tests/check-agent-setup-test.sh` (the test form).
+2. Read `CLAUDE.md`, `GLOSSARY.md`, `docs/adr/0013-global-rules-and-own-skills-live-in-global.md`, the section "Global rules and skills on a Windows PC (no `home` clone)" in `docs/windows.md`, and `global/tests/check-agent-setup-test.sh` (the test form).
 3. Write `global/bin/check-agent-setup.sh` in Bash, with no new dependency. It must run in Git Bash on Windows, on macOS, and on Linux (CI runs on `ubuntu-latest`). It finds the repos under `$HOME/Projects`, so a test can set a temporary `HOME`. The checks, in this order:
    1. **Git makes links.** On Windows, `git config --global core.symlinks` is `true`. On all systems, `git config core.symlinks` is not `false` in each of the four repos. A missing repo fails.
    2. **This session can make a link.** Make one in a new `mktemp -d` folder, check it with `[ -L ]`, then delete the folder. On Windows, set `MSYS=winsymlinks:nativestrict` for the `ln -s`, so that a missing privilege fails and does not make a silent copy. On Windows, also show the Developer Mode state and whether the session is elevated. When Developer Mode is off, warn that only elevated sessions can make links. Facts:

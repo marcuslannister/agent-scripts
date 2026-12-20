@@ -5,7 +5,7 @@ This toolkit shares instructions, skills, and plugins across agent CLIs.
 ## Every task
 
 - Use ASD-STE100 Simplified Technical English.
-- Read applicable `CONTEXT.md` files. Use their ubiquitous language.
+- Read applicable `GLOSSARY.md` files. Use their ubiquitous language.
 - Before each reply, apply [English coaching](~/.claude/agent-rules/english.md) to the user's message.
 - Start each reply with the main point.
 - Write each reply as an indented hierarchy of lists. Use `🔹` as the bullet for top-level items and `•` for nested items, not `-` or `*`. Do this unless that format clearly does not fit, such as a one-line answer. This rule applies to replies only, not to files, commit messages, or other artifacts.
