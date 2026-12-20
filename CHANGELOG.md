@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `global/bin/check-anvil-names`: look for the own skills in `other-skills/marcus/`. It failed after ADR-0014 moved them. Its test now also checks the real files, so `verify.sh` and CI find a stale tool name or a moved folder.
+
 - `global/rules/tooling.md`: shorten from 6.4 KB to 2.4 KB. Keep the rules that an agent cannot find by itself, give a reason for most of them, and remove the step-by-step tool lists. Agents now run shell commands in `Bash`, not in Anvil `shell-run`, because permission rules check only `Bash`. Update `anvil-advanced-ops` to match, and regenerate `global/AGENTS.codex.md`.
 
 - Refreshed staged third-party skills (danyuchn 3ff5599, matt 349eb10, smarzban 17be1cb) and regenerated the selection-preserving skills matrix.
