@@ -11,7 +11,7 @@ values, so trust the prefix, not the name.
 
 ## org-mode — edit files directly
 
-Edit org files with Read/Edit or the built-in org tools. For
+Edit org files with the built-in Read and Edit tools. For
 structure, use `file-outline` with `format=org` (Layer 1 below).
 
 The `org` module stays disabled on purpose, and it should stay

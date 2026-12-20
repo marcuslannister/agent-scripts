@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `anvil-advanced-ops`: remove the permission to use the built-in org tools. The next paragraph and `global/rules/tooling.md` say that these tools are off.
+
 - `global/AGENTS.md`: remove the Tools pointer, because Claude Code always imports `tooling.md`, and remove the note about generated Codex instructions, because the build strips that section. Agents no longer have a standing rule to review their diff, but they still mark each statement that they could not confirm. Regenerate `global/AGENTS.codex.md`. `context-audit`: remove the History section and an old token count.
 
 - `global/bin/check-anvil-names`: look for the own skills in `other-skills/marcus/`. It failed after ADR-0014 moved them. Its test now also checks the real files, so `verify.sh` and CI find a stale tool name or a moved folder.
