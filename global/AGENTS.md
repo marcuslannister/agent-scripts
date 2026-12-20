@@ -14,13 +14,12 @@ This toolkit shares instructions, skills, and plugins across agent CLIs.
 - In Chinese prose, use full-width punctuation and 「」 quotation marks. Do not use `/` as a conjunction.
 - When I must run a command that has more than one line or is too long to read easily, write it to a script file. Then give me one short command that runs the script.
 - When a step does not need my input, continue. Put status notes in the same message as the next action. Stop and ask only when you cannot continue without me, or before a destructive action.
-- Before you report a task that edited files as complete, review your diff. Mark each statement that you could not confirm, and say where you looked.
+- When you report a task that edited files, mark each statement that you could not confirm, and say where you looked.
 
 ## Topic rules
 
-Read each matching file before the action. For generated Codex instructions, use the inline section instead.
+Read each matching file before the action.
 
-- [Tools](~/.claude/agent-rules/tooling.md): before searching code, editing files, delegating work, or using tools.
 - [Shell](~/.claude/agent-rules/shell.md): before zsh loops, variables, or functions, `ssh` commands, `curl` TLS tests, or `stat`, and after a hook blocks a command.
 - [Web](~/.claude/agent-rules/web.md): before web research or reading a web page.
 - [Git](~/.claude/agent-rules/git.md): before Git operations, repository moves, file deletion, publishing, or releases.
