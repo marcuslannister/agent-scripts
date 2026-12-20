@@ -48,7 +48,7 @@ the thing it removed still works by hand (`/name`, a project config).
 
 Remove the subagents with no calls in 90 days. Keep the ones a skill
 names.
-Claude Code: `~/.claude/agents/`; 783 → 135 tokens on 2026-11-20.
+Claude Code: `~/.claude/agents/`.
 
 ### Skills
 
@@ -135,9 +135,3 @@ These do not change the first turn; they keep long sessions lean.
   credentials) into the transcript. Read only the keys you need.
 - Compare a number only with a number from the same method. Claude
   Code `/context` and Codex session tokens count different things.
-
-## History
-
-Claude Code: 2026-11-18..20, `claude-code-settings/CHANGELOG.md`.
-Codex and Pi: 2026-11-22, `codex-settings/CHANGELOG.md` and
-`pi-settings/CHANGELOG.md`.
