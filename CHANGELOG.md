@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `global/rules/tooling.md`: shorten from 6.4 KB to 2.4 KB. Keep the rules that an agent cannot find by itself, give a reason for most of them, and remove the step-by-step tool lists. Agents now run shell commands in `Bash`, not in Anvil `shell-run`, because permission rules check only `Bash`. Update `anvil-advanced-ops` to match, and regenerate `global/AGENTS.codex.md`.
+
 - Refreshed staged third-party skills (danyuchn 3ff5599, matt 349eb10, smarzban 17be1cb) and regenerated the selection-preserving skills matrix.
 
 - Refreshed staged third-party skills (matt 665a2d0) and regenerated the selection-preserving skills matrix. `setup-pre-commit` is now deselected for Codex, because `mattpocock/skills` dropped it and distribute stopped on the missing source.

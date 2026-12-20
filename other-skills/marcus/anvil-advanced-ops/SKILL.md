@@ -57,18 +57,16 @@ trip; in Lisp source write them as `\u00a0` escapes.
 When command output or retrieved context is long, compress it
 before it reaches the main reasoning loop.
 
-- `shell-run` — run a shell command and get filtered stdout plus
-  a tee ID. It knows the verbose commands (git status / log /
-  diff, rg, find, ls, pytest, ert-batch, emacs-batch, make).
-  Recover the raw bytes with `shell-tee-get` when the compressed
-  view hides something material.
+- Shell output — run the command in `Bash` and limit its output
+  there. Do not use `shell-run`: permission rules check only `Bash`
+  commands, so Claude Code denies it.
 - `context-compress` — for non-shell text: API JSON, RAG
   snippets, web extracts, logs from another tool, diffs, code
   excerpts. A content router picks a json/diff/log/code/text
   compressor. Set `store=true` when the raw text may be needed
   later, then recover it with `context-retrieve` and the
   returned `ccr-id`.
-- `context-stats` and `shell-gain` — inspect real savings
+- `context-stats` — inspect real savings
   instead of guessing whether compression is helping.
 
 For legal, financial, safety-critical, or exact numeric work,
