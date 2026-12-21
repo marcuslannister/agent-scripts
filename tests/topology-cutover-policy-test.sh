@@ -16,7 +16,7 @@ TOOLING="$FIXTURE/agent-tooling"
 mkdir -p "$TOOLING/distribution-topology" "$FIXTURE/scripts"
 while IFS= read -r staging_dir; do
   mkdir -p "$FIXTURE/other-skills/$staging_dir"
-done < <(jq -r '.sources[] | select(has("staging")) | .staging' \
+done < <(jq -br '.sources[] | select(has("staging")) | .staging' \
   "$REPO_ROOT/agent-tooling/sources.json")
 for command in update-all.sh update-agents.sh update-local.sh update-plugins.sh \
   update-skill-topology.sh generate-skills-matrix.sh sync-skill-surfaces.sh \
