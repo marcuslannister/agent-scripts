@@ -77,12 +77,12 @@ def matches(name, tools):
 
 
 def check():
-    full = set(SNAPSHOT.read_text().split())
+    full = set(SNAPSHOT.read_text(encoding="utf-8").split())
     prefixes = {f"mcp__{s}__" for s in SERVERS.values()}
     bare = {t.split("__", 2)[2] for t in full}
     errors = []
     for path in files(PREFIXED_FILES, errors):
-        for n, line in enumerate(path.read_text().splitlines(), 1):
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             for server, tool in PREFIXED.findall(line):
                 where = f"{path.relative_to(ROOT)}:{n}"
                 prefix = f"mcp__{server}__"
@@ -91,7 +91,7 @@ def check():
                 elif tool and not matches(prefix + tool, full):
                     errors.append(f"{where}: {prefix}{tool} is not a registered tool")
     for path in files(BARE_FILES, errors):
-        for n, line in enumerate(path.read_text().splitlines(), 1):
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             for name in BARE.findall(line):
                 if name not in NOT_TOOLS and not matches(name, bare):
                     errors.append(f"{path.relative_to(ROOT)}:{n}: `{name}` is not a registered tool")
