@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# The rules/*.md glob sorts by locale: en_US puts github.md before git.md, and the file goes stale.
+export LC_ALL=C
 
 # Codex and Pi do not expand the @ imports in AGENTS.md, so their pointers need every rule inlined.
 # The result is tracked so a pull refreshes it and the pointers work without a build.
