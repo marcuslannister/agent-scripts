@@ -343,8 +343,13 @@ rg -F 'return systemPrompt + "\n\n" + "[Nowledge Mem] Memory is available.' "$PI
 printf '%s\n' 'export default function () {}' > "$PI_EXT"
 PLUGIN_LOG="$PLUGIN_LOG" PATH="$SSH_BIN:/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
   > "$STATE/pilean.out" 2> "$STATE/pilean.err"
-rg -F 'nowledge-lean: anchor not found in ' "$STATE/pilean.err" \
-  | rg -F "${PI_EXT#"$TMP_ROOT/"}; patch skipped" >/dev/null
+expected_pi_path="$PI_EXT"
+if [[ $OSTYPE == msys ]]; then
+  expected_pi_path="$(python3 -c 'import sys; print(sys.argv[1])' "$PI_EXT")"
+  expected_pi_path="${expected_pi_path%$'\r'}"
+fi
+rg -F "nowledge-lean: anchor not found in $expected_pi_path; patch skipped" \
+  "$STATE/pilean.err" >/dev/null
 [ "$(cat "$PI_EXT")" = 'export default function () {}' ] \
   || { echo "FAIL: pi lean patch edited a file without its anchor" >&2; exit 1; }
 
