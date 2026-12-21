@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `global/rules/github.md`: GitHub CI is not used. `ship` and `fix ci` run local CI over `ssh` on `x230` (Linux) and `nuc8` (Windows 10): pull the checkout, then run the repository's tests. Regenerate `global/AGENTS.codex.md`.
+
 - Rename `CONTEXT.md` to `GLOSSARY.md`, the current name that the Matt Pocock skills use. `global/AGENTS.md` now tells agents in all projects to read `GLOSSARY.md`.
 
 - `herdr-coordinator`: worker summaries stay in the record folder and are not committed. The skill said in one place that records are not committed, and in three places that the summaries are. A RESULT line of a parallel task gives an absolute summary path, because its worktree does not hold the record.

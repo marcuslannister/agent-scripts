@@ -20,14 +20,14 @@
 ## Issues and CI
 
 - If an issue is fixed on `main` with proof, comment with the proof and commit or PR. Then close it.
-- `fix ci` authorizes pull, commit, and push. Use `gh run list/view --json ...`.
-- Fix and rerun until CI passes. Increase the wait between status checks.
+- Do not use GitHub CI. Do not wait for GitHub Actions runs or report them. CI is local: the user's machines `x230` (Linux, `sh`) and `nuc8` (Windows 10, PowerShell, no WSL) are the CI runners.
+- To run local CI, connect with `ssh`. In the repository's checkout on the machine (`~/Projects/<repo>`, or `~/.emacs.d` for the Emacs configuration), run `git status -sb`, then `git pull --ff-only`, then the repository's tests (for example `agent-tooling/verify.sh`). If the checkout has local changes or cannot fast-forward, stop on that machine and report it. Run the two machines at the same time.
+- `fix ci` authorizes pull, commit, and push. Fix and run local CI again until it passes.
 
 ## Shipping and releases
 
 - Only the user can start `ship`, by asking in the current task. Task completion does not authorize shipping.
-- `ship` means: update the changelog, make grouped commits, push, then pull. Then check CI with `gh run list --commit "$(git rev-list -1 HEAD)" --json name,status,conclusion`, and report "shipped" only when every run is green. Report a run that is still in progress or failed by name. A short SHA lists no runs.
-- Before each push to the default branch, check its last CI: `gh run list --branch <default> --limit 5 --json name,conclusion,headSha`. If a run is red, push only the fix for it, or name the red run and ask the user. Reason: each push on a red branch adds one more red run, and one bug once cost 3. A runner fault (for example "job was not acquired") does not block: rerun it with `gh run rerun <id> --failed`.
+- `ship` means: update the changelog, make grouped commits, push, then pull. Then run local CI on `x230` and `nuc8`, and report "shipped" only when both pass. Report by name each machine that failed, could not be reached, or cannot run the tests.
 - Publish a version or artifact only after an explicit `release` or `publish` request. A tag or push is not a release.
 - Before finishing a release, check that the docs and notes contain the current changelog. Fix missing or stale content.
 - Match the existing changelog style. Prefer one-line bullets. Do not wrap prose manually. Thank `@login` for user-visible work by other people. Do not thank the repository owner for their own changes.
