@@ -12,13 +12,13 @@ command -v codex >/dev/null || { echo "codex CLI not found" >&2; exit 1; }
 
 if [ "$#" -eq 0 ]; then
   # shellcheck disable=SC2046 # source ids have no spaces
-  set -- $(jq -r '.sources[] | select(.plugin.codexUpgrade == "manual") | .id' "$sources")
+  set -- $(jq -br '.sources[] | select(.plugin.codexUpgrade == "manual") | .id' "$sources")
 fi
 
 status=0
 upgraded=0
 for id in "$@"; do
-  read -r name marketplace < <(jq -r --arg id "$id" \
+  read -r name marketplace < <(jq -br --arg id "$id" \
     '.sources[] | select(.id == $id) | "\(.plugin.name // "") \(.plugin.marketplaces.codex // "")"' "$sources") || true
   if [ -z "${marketplace:-}" ]; then
     echo "$id: no Codex marketplace in sources.json; skipped" >&2
