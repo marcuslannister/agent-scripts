@@ -111,11 +111,12 @@ if ! jq -e '
   ' "$SOURCES" >/dev/null; then
   fail "sources list policy failed"
 fi
+staging_dirs="$(jq -r '.sources[] | select(has("staging")) | .staging' "$SOURCES" | tr -d '\r')"
 while IFS= read -r staging_dir; do
   [ -n "$staging_dir" ] || continue
   [ -d "$REPO_ROOT/other-skills/$staging_dir" ] \
     || fail "sources list names an absent staging directory: other-skills/$staging_dir"
-done < <(jq -r '.sources[] | select(has("staging")) | .staging' "$SOURCES")
+done <<< "$staging_dirs"
 
 # The retired symlink updater must stay a refusing stub, not a working mirror
 # (ADR-0009) and must not be deleted (ADR-0008 upstream completeness).

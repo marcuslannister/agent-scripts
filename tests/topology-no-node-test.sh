@@ -6,29 +6,31 @@ TMP_ROOT="$(mktemp -d)"
 trap 'rm -rf "$TMP_ROOT"' EXIT
 
 mkdir -p "$TMP_ROOT/bin"
-for required_tool in bash git jq python3 rg; do
-  executable="$(command -v "$required_tool")"
-  ln -s "$executable" "$TMP_ROOT/bin/$required_tool"
+test_path="$TMP_ROOT/bin"
+if [[ $OSTYPE == msys ]]; then
+  # Native Git and Python need Git Bash runtime DLLs and helper executables.
+  test_path+=:/mingw64/bin:/usr/bin:/bin
+  tools=(jq python3 rg)
+else
+  tools=(bash git jq python3 rg awk basename cat chmod cmp cp curl cut
+    date diff dirname du find gitleaks grep gzip head id ln mkdir mktemp mv perl
+    readlink rm rmdir rsync sed sha256sum shasum sort stat tar touch tr uname uniq wc xargs)
+fi
+# Use only fixture dependencies. Run each tool in place so Windows shims can
+# still find their sidecar files.
+for tool in "${tools[@]}"; do
+  if executable="$(command -v "$tool")"; then
+    printf '#!/bin/bash\nexec %q "$@"\n' "$executable" > "$TMP_ROOT/bin/$tool"
+    chmod +x "$TMP_ROOT/bin/$tool"
+  fi
 done
 
-while IFS= read -r executable; do
-  name="${executable##*/}"
-  [ "$name" = node ] && continue
-  [ -e "$TMP_ROOT/bin/$name" ] || ln -s "$executable" "$TMP_ROOT/bin/$name"
-done < <(
-  # -L: Ubuntu 26.04 coreutils (cat, dirname, ...) are symlinks.
-  for path_root in ${PATH//:/ }; do
-    [ -d "$path_root" ] || continue
-    find -L "$path_root" -maxdepth 1 -type f -perm -111 -print 2>/dev/null
-  done
-)
-
-if PATH="$TMP_ROOT/bin" command -v node >/dev/null 2>&1; then
+if PATH="$test_path" command -v node >/dev/null 2>&1; then
   echo "FAIL: node remained available in no-node regression" >&2
   exit 1
 fi
 
-PATH="$TMP_ROOT/bin" "$REPO_ROOT/agent-tooling/update-skill-topology.sh" --help >/dev/null
+PATH="$test_path" "$REPO_ROOT/agent-tooling/update-skill-topology.sh" --help >/dev/null
 
 for test_file in \
   generate-skills-matrix-test.sh \
@@ -37,7 +39,7 @@ for test_file in \
   topology-human-reporting-test.sh \
   update-skill-topology-acquire-test.sh
 do
-  PATH="$TMP_ROOT/bin" bash "$REPO_ROOT/tests/$test_file" >/dev/null
+  PATH="$test_path" bash "$REPO_ROOT/tests/$test_file" >/dev/null
 done
 
 echo "topology no-Node tests passed"

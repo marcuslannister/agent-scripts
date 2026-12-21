@@ -69,6 +69,11 @@ agent-tooling/validate-skills
 section "Skill topology cutover policy"
 agent-tooling/test-skill-topology-policy
 
+# Git Bash otherwise copies the target of ln -s instead of creating a link.
+if [[ $OSTYPE == msys ]]; then
+  export MSYS=winsymlinks:nativestrict
+fi
+
 section "Updater and copy regressions"
 for test_file in tests/*-test.sh; do
   bash "$test_file"

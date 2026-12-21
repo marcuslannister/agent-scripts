@@ -14,10 +14,11 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 FIXTURE="$TMP_ROOT/repo"
 TOOLING="$FIXTURE/agent-tooling"
 mkdir -p "$TOOLING/distribution-topology" "$FIXTURE/scripts"
+staging_dirs="$(jq -r '.sources[] | select(has("staging")) | .staging' \
+  "$REPO_ROOT/agent-tooling/sources.json" | tr -d '\r')"
 while IFS= read -r staging_dir; do
   mkdir -p "$FIXTURE/other-skills/$staging_dir"
-done < <(jq -r '.sources[] | select(has("staging")) | .staging' \
-  "$REPO_ROOT/agent-tooling/sources.json")
+done <<< "$staging_dirs"
 for command in update-all.sh update-agents.sh update-local.sh update-plugins.sh \
   update-skill-topology.sh generate-skills-matrix.sh sync-skill-surfaces.sh \
   sync-upstream-overlay.sh lib-copies.sh lib-staging.sh sources.json; do

@@ -123,7 +123,11 @@ rg -q 'claude plugin update big-plugin@example' "$PLUGIN_LOG" \
 # Windows jq.exe writes CRLF; no \r may leak into marketplace names or ids.
 CRLF_BIN="$TMP_ROOT/crlf-bin"
 mkdir -p "$CRLF_BIN"
-printf '#!/usr/bin/env bash\n%q "$@" | sed "s/\\$/\\r/"\n' "$(command -v jq)" > "$CRLF_BIN/jq"
+{
+  printf '%s\n' '#!/usr/bin/env bash' 'set -o pipefail' \
+    'case "$1" in -b|-br) echo "jq 1.6 does not support $1" >&2; exit 2 ;; esac'
+  printf '%q "$@" | sed "s/\\$/\\r/"\n' "$(command -v jq)"
+} > "$CRLF_BIN/jq"
 chmod +x "$CRLF_BIN/jq"
 : > "$PLUGIN_LOG"
 PLUGIN_LOG="$PLUGIN_LOG" PATH="$CRLF_BIN:$BIN:$PATH" "$FIXTURE/update-plugins.sh" >/dev/null 2>&1
@@ -131,14 +135,26 @@ rg -Fx 'claude plugin marketplace update waza' "$PLUGIN_LOG" >/dev/null
 rg -Fx 'claude plugin update waza@waza' "$PLUGIN_LOG" >/dev/null
 rg -Fx 'codex plugin add waza@waza' "$PLUGIN_LOG" >/dev/null
 
+# With no IDs, upgrade every manual plugin using exact names from the sources list.
+: > "$PLUGIN_LOG"
+PLUGIN_LOG="$PLUGIN_LOG" PATH="$CRLF_BIN:$BIN:$PATH" "$FIXTURE/update-codex-plugins.sh" >/dev/null
+diff -u <(printf '%s\n' \
+  'codex plugin marketplace upgrade big-plugin-local' \
+  'codex plugin add big-plugin@big-plugin-local' \
+  'codex plugin marketplace upgrade nowledge-community' \
+  'codex plugin add nowledge-mem@nowledge-community') "$PLUGIN_LOG"
+
 # agent-scripts#93: an SSH login shell on Windows has no ~/.local/bin on PATH, so
 # claude is found there. `uname` is a stub; claude.exe is a stub, and the plain
 # `claude` copy lets a non-Windows host find it by name. The same PATH with a
 # Linux kernel must not look there.
 SSH_BIN="$TMP_ROOT/ssh-bin"
 mkdir -p "$SSH_BIN" "$HOME/.local/bin"
-ln -s "$(command -v jq)" "$SSH_BIN/jq"
-ln -s "$(command -v rg)" "$SSH_BIN/rg"
+# Keep Windows shims next to their configuration files.
+for tool in jq rg python3; do
+  printf '#!/bin/bash\nexec %q "$@"\n' "$(command -v "$tool")" > "$SSH_BIN/$tool"
+  chmod +x "$SSH_BIN/$tool"
+done
 cp "$BIN/claude" "$HOME/.local/bin/claude"
 cp "$BIN/claude" "$HOME/.local/bin/claude.exe"
 printf '#!/usr/bin/env bash\necho MINGW64_NT-10.0\n' > "$SSH_BIN/uname"
@@ -186,7 +202,7 @@ rg -q 'plugin update|plugin add' "$PLUGIN_LOG" \
 
 # Missing CLIs are skipped, not fatal.
 : > "$PLUGIN_LOG"
-PLUGIN_LOG="$PLUGIN_LOG" PATH="/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
+PLUGIN_LOG="$PLUGIN_LOG" PATH="$SSH_BIN:/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
   > "$STATE/nocli.out" 2>&1
 rg -F 'claude CLI not found' "$STATE/nocli.out" >/dev/null
 rg -F 'codex CLI not found' "$STATE/nocli.out" >/dev/null
@@ -198,7 +214,7 @@ printf '%s\n' 'echo nowledge ran >> "$PLUGIN_LOG"' > "$HOME/.claude/hooks/nowled
 printf '%s\n' 'echo ponytail ran >> "$PLUGIN_LOG"' > "$HOME/.claude/hooks/ponytail-lean.sh"
 printf '%s\n' 'echo eli5 ran >> "$PLUGIN_LOG"' > "$HOME/.claude/hooks/eli5-lean.sh"
 : > "$PLUGIN_LOG"
-PLUGIN_LOG="$PLUGIN_LOG" PATH="/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
+PLUGIN_LOG="$PLUGIN_LOG" PATH="$SSH_BIN:/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
   > "$STATE/lean.out" 2>&1
 rg -Fx 'nowledge ran' "$PLUGIN_LOG" >/dev/null
 rg -Fx 'ponytail ran' "$PLUGIN_LOG" >/dev/null
@@ -207,7 +223,7 @@ rg -F 'nowledge: lean context patch applied' "$STATE/lean.out" >/dev/null
 rg -F 'ponytail: lean context patch applied' "$STATE/lean.out" >/dev/null
 rg -F 'eli5: lean context patch applied' "$STATE/lean.out" >/dev/null
 printf '%s\n' 'echo anchor missing >&2; exit 1' > "$HOME/.claude/hooks/nowledge-lean.sh"
-PLUGIN_LOG="$PLUGIN_LOG" PATH="/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
+PLUGIN_LOG="$PLUGIN_LOG" PATH="$SSH_BIN:/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
   > "$STATE/lean2.out" 2> "$STATE/lean.err"
 rg -F 'nowledge: lean context patch failed: anchor missing' "$STATE/lean.err" >/dev/null
 rg -F 'ponytail: lean context patch applied' "$STATE/lean2.out" >/dev/null
@@ -217,7 +233,7 @@ rg -F 'ponytail: lean context patch applied' "$STATE/lean2.out" >/dev/null
 # NMEM_FULL_CONTEXT=1 restores the plugin's own output.
 # A target that is not there is a warning, not a silent "applied": Pi has no
 # extension file yet, and the opted-in Codex run has no plugin under its home.
-PLUGIN_LOG="$PLUGIN_LOG" PATH="/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
+PLUGIN_LOG="$PLUGIN_LOG" PATH="$SSH_BIN:/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
   > "$STATE/pimissing.out" 2> "$STATE/pimissing.err"
 rg -F '!!!' "$STATE/pimissing.err" | rg -F 'Pi: not found' >/dev/null
 rg -F 'Pi: not found' "$STATE/pimissing.out" \
@@ -263,14 +279,14 @@ fi
 NOWLEDGE_LEAN_CODEX=1 PLUGIN_LOG="$PLUGIN_LOG" PATH="$BIN:$PATH" \
   bash "$FIXTURE/update-codex-plugins.sh" nowledge-mem > "$STATE/manual.out"
 rg -Fx 'codex plugin add nowledge-mem@nowledge-community' "$PLUGIN_LOG" >/dev/null
-rg -Fx 'nowledge lean patch, Codex 9.9.9: patched' "$STATE/manual.out" >/dev/null
+rg --crlf -Fx 'nowledge lean patch, Codex 9.9.9: patched' "$STATE/manual.out" >/dev/null
 [ "$(tail -n 1 "$STATE/manual.out")" = 'Start Codex and use /hooks to review any hooks that need approval.' ]
 if rg -F 'nowledge lean patch, Pi:' "$STATE/manual.out"; then
   echo "FAIL: manual Codex upgrade ran the Pi patch" >&2
   exit 1
 fi
 cp "$CODEX_HOOK" "$STATE/codex-hook.once"
-NOWLEDGE_LEAN_CODEX=1 bash "$FIXTURE/nowledge-lean-codex-pi.sh" | rg -Fx 'nowledge lean patch, Codex 9.9.9: already patched' >/dev/null
+NOWLEDGE_LEAN_CODEX=1 bash "$FIXTURE/nowledge-lean-codex-pi.sh" | rg --crlf -Fx 'nowledge lean patch, Codex 9.9.9: already patched' >/dev/null
 cmp -s "$CODEX_HOOK" "$STATE/codex-hook.once" \
   || { echo "FAIL: second codex lean patch run changed the file" >&2; exit 1; }
 codex_hook '{"hook_event_name":"SessionStart"}' | rg -F 'search first: nmem --json m search' >/dev/null
@@ -287,7 +303,7 @@ if NOWLEDGE_LEAN_CODEX=1 PLUGIN_LOG="$PLUGIN_LOG" PATH="$BIN:$PATH" \
   exit 1
 fi
 rg -F 'anchor not found' "$STATE/codexlean.err" >/dev/null
-rg -F '/hooks' "$STATE/codexlean.out" >/dev/null
+rg -F 'Start Codex and use /hooks' "$STATE/codexlean.out" >/dev/null
 [ "$(cat "$CODEX_HOOK")" = 'print("upstream changed")' ] \
   || { echo "FAIL: codex lean patch edited a file without its anchor" >&2; exit 1; }
 # A name the inserted code uses is an anchor too: after a rename upstream the
@@ -317,17 +333,23 @@ async function appendMemoryContext(systemPrompt: string, ctx: ExtensionContext):
 	return `${systemPrompt}\n\nBUNDLE`;
 }
 TS
-bash "$FIXTURE/nowledge-lean-codex-pi.sh" | rg -Fx 'nowledge lean patch, Pi: patched' >/dev/null
+bash "$FIXTURE/nowledge-lean-codex-pi.sh" | rg --crlf -Fx 'nowledge lean patch, Pi: patched' >/dev/null
 cp "$PI_EXT" "$STATE/pi-ext.once"
-bash "$FIXTURE/nowledge-lean-codex-pi.sh" | rg -Fx 'nowledge lean patch, Pi: already patched' >/dev/null
+bash "$FIXTURE/nowledge-lean-codex-pi.sh" | rg --crlf -Fx 'nowledge lean patch, Pi: already patched' >/dev/null
 cmp -s "$PI_EXT" "$STATE/pi-ext.once" \
   || { echo "FAIL: second pi lean patch run changed the file" >&2; exit 1; }
 [ "$(rg -c 'NMEM_FULL_CONTEXT' "$PI_EXT")" = 2 ]
 rg -F 'return systemPrompt + "\n\n" + "[Nowledge Mem] Memory is available.' "$PI_EXT" >/dev/null
 printf '%s\n' 'export default function () {}' > "$PI_EXT"
-PLUGIN_LOG="$PLUGIN_LOG" PATH="/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
+PLUGIN_LOG="$PLUGIN_LOG" PATH="$SSH_BIN:/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
   > "$STATE/pilean.out" 2> "$STATE/pilean.err"
-rg -F "nowledge-lean: anchor not found in $PI_EXT" "$STATE/pilean.err" >/dev/null
+expected_pi_path="$PI_EXT"
+if [[ $OSTYPE == msys ]]; then
+  expected_pi_path="$(python3 -c 'import sys; print(sys.argv[1])' "$PI_EXT")"
+  expected_pi_path="${expected_pi_path%$'\r'}"
+fi
+rg -F "nowledge-lean: anchor not found in $expected_pi_path; patch skipped" \
+  "$STATE/pilean.err" >/dev/null
 [ "$(cat "$PI_EXT")" = 'export default function () {}' ] \
   || { echo "FAIL: pi lean patch edited a file without its anchor" >&2; exit 1; }
 
@@ -354,7 +376,7 @@ rg -Fx 'ponytail lean patch, Pi: already patched' "$STATE/pt2.out" >/dev/null
 cmp -s "$HOME/.gemini/config/plugins/ponytail/skills/ponytail-gain/SKILL.md" "$STATE/pt-gain.once" \
   || { echo "FAIL: second ponytail lean patch run changed the file" >&2; exit 1; }
 printf -- '---\nname: wrong\n---\nbody\n' > "$HOME/.gemini/config/plugins/ponytail/skills/ponytail-gain/SKILL.md"
-PLUGIN_LOG="$PLUGIN_LOG" PATH="/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
+PLUGIN_LOG="$PLUGIN_LOG" PATH="$SSH_BIN:/usr/bin:/bin" "$FIXTURE/update-plugins.sh" \
   > "$STATE/ptbad.out" 2> "$STATE/ptbad.err"
 rg -F 'ponytail (agy, Pi): lean context patch failed:' "$STATE/ptbad.err" | rg -F 'anchor not found' >/dev/null
 

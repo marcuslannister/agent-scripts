@@ -6,6 +6,16 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- The skill topology policy and manual Codex plugin upgrades handle Windows `jq` line endings without requiring a newer version of `jq`. Both checks now fail if `jq` cannot read the sources list.
+
+- `verify.sh`: run symlink fixtures with native links in Git Bash, keep Windows shims and runtime tools available in isolated tests, and skip permission tests only when the fixture does not enforce the requested mode.
+
+- `check-anvil-names`: read the tool snapshot and Markdown as UTF-8 instead of using the machine locale.
+
+- `update-codex-plugins.sh`: do not pass carriage returns from Windows `jq` to Codex marketplace commands.
+
+- `test-skill-topology-policy` and its fixture read staging paths with LF line endings so Git Bash checks the actual directories on Windows.
+
 - `global/rules/github.md`: local CI checks both `agent-scripts` and `emacs.d` on `x230` and `nuc8`, names the checkouts, and runs `nuc8` in a Git Bash login shell, which has `shasum` and the MSYS2 Python on `PATH`. Regenerate `global/AGENTS.codex.md`.
 
 - Remove the last claude-mem names: the `repair-codex-registry.sh` comments and the plugin test fixtures now use a generic large plugin, and `context-audit` no longer names claude-mem hook entries.
