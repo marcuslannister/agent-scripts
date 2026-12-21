@@ -123,13 +123,26 @@ rg -q 'claude plugin update big-plugin@example' "$PLUGIN_LOG" \
 # Windows jq.exe writes CRLF; no \r may leak into marketplace names or ids.
 CRLF_BIN="$TMP_ROOT/crlf-bin"
 mkdir -p "$CRLF_BIN"
-printf '#!/usr/bin/env bash\n%q "$@" | sed "s/\\$/\\r/"\n' "$(command -v jq)" > "$CRLF_BIN/jq"
+{
+  printf '%s\n' '#!/usr/bin/env bash' 'set -o pipefail' \
+    'case "$1" in -b|-br) echo "jq 1.6 does not support $1" >&2; exit 2 ;; esac'
+  printf '%q "$@" | sed "s/\\$/\\r/"\n' "$(command -v jq)"
+} > "$CRLF_BIN/jq"
 chmod +x "$CRLF_BIN/jq"
 : > "$PLUGIN_LOG"
 PLUGIN_LOG="$PLUGIN_LOG" PATH="$CRLF_BIN:$BIN:$PATH" "$FIXTURE/update-plugins.sh" >/dev/null 2>&1
 rg -Fx 'claude plugin marketplace update waza' "$PLUGIN_LOG" >/dev/null
 rg -Fx 'claude plugin update waza@waza' "$PLUGIN_LOG" >/dev/null
 rg -Fx 'codex plugin add waza@waza' "$PLUGIN_LOG" >/dev/null
+
+# With no IDs, upgrade every manual plugin using exact names from the sources list.
+: > "$PLUGIN_LOG"
+PLUGIN_LOG="$PLUGIN_LOG" PATH="$CRLF_BIN:$BIN:$PATH" "$FIXTURE/update-codex-plugins.sh" >/dev/null
+diff -u <(printf '%s\n' \
+  'codex plugin marketplace upgrade big-plugin-local' \
+  'codex plugin add big-plugin@big-plugin-local' \
+  'codex plugin marketplace upgrade nowledge-community' \
+  'codex plugin add nowledge-mem@nowledge-community') "$PLUGIN_LOG"
 
 # agent-scripts#93: an SSH login shell on Windows has no ~/.local/bin on PATH, so
 # claude is found there. `uname` is a stub; claude.exe is a stub, and the plain

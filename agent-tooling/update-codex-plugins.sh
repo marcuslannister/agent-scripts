@@ -10,16 +10,22 @@ script_dir="$(dirname "${BASH_SOURCE[0]}")"
 sources="$script_dir/sources.json"
 command -v codex >/dev/null || { echo "codex CLI not found" >&2; exit 1; }
 
+# Native Windows jq writes CRLF. Keep jq's failure status with pipefail.
+jq() { command jq "$@" | tr -d '\r'; }
+
 if [ "$#" -eq 0 ]; then
-  # shellcheck disable=SC2046 # source ids have no spaces
-  set -- $(jq -br '.sources[] | select(.plugin.codexUpgrade == "manual") | .id' "$sources")
+  ids="$(jq -r '.sources[] | select(.plugin.codexUpgrade == "manual") | .id' "$sources")"
+  while IFS= read -r id; do
+    [ -z "$id" ] || set -- "$@" "$id"
+  done <<< "$ids"
 fi
 
 status=0
 upgraded=0
 for id in "$@"; do
-  read -r name marketplace < <(jq -br --arg id "$id" \
-    '.sources[] | select(.id == $id) | "\(.plugin.name // "") \(.plugin.marketplaces.codex // "")"' "$sources") || true
+  plugin="$(jq -r --arg id "$id" \
+    '.sources[] | select(.id == $id) | "\(.plugin.name // "") \(.plugin.marketplaces.codex // "")"' "$sources")"
+  read -r name marketplace <<< "$plugin"
   if [ -z "${marketplace:-}" ]; then
     echo "$id: no Codex marketplace in sources.json; skipped" >&2
     status=1
