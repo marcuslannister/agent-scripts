@@ -135,14 +135,16 @@ printf '#!/bin/sh\necho run\n' > "$PACK/scripts/run.sh"
 chmod +x "$PACK/scripts/run.sh"
 tar -czf "$WK/site-pack.tar.gz" -C "$PACK" .
 write_index() { # archive file name under $WK
-  jq -n --arg md "sha256:$(sha256 "$WK/site-skill/SKILL.md" | cut -d' ' -f1)" \
+  # The archive URL is root-relative, not a Git Bash path to convert.
+  MSYS2_ARG_CONV_EXCL='/.well-known/' jq -n --arg md "sha256:$(sha256 "$WK/site-skill/SKILL.md" | cut -d' ' -f1)" \
     --arg ar "sha256:$(sha256 "$WK/$1" | cut -d' ' -f1)" --arg arurl "/.well-known/agent-skills/$1" \
     '{skills:[
       {name:"site-skill",type:"skill-md",url:"/.well-known/agent-skills/site-skill/SKILL.md",digest:$md},
       {name:"site-pack",type:"archive",url:$arurl,digest:$ar}]}' > "$WK/index.json"
 }
 write_index site-pack.tar.gz
-jq --arg site "file://$SITE" \
+site_url="$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve().as_uri())' "$SITE")"
+jq --arg site "${site_url%$'\r'}" \
   '.sources += [{id:"site-skills",classification:"source-only",wellKnown:$site,subroot:"",staging:"site",discovery:"flat"}]' \
   "$FIXTURE/agent-tooling/sources.json" > "$TMP_ROOT/sources.json"
 cp "$TMP_ROOT/sources.json" "$FIXTURE/agent-tooling/sources.json"
