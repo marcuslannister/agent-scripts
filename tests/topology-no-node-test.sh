@@ -19,7 +19,10 @@ fi
 # Use only fixture dependencies. Run each tool in place so Windows shims can
 # still find their sidecar files.
 for tool in "${tools[@]}"; do
-  if executable="$(command -v "$tool")"; then
+  # Claude Code puts an rm guard first on PATH. The guard runs the next rm on PATH, which here is this wrapper, so it loops. Use the system rm.
+  lookup_path=$PATH
+  if [[ $tool == rm ]]; then lookup_path=/usr/bin:/bin; fi
+  if executable="$(PATH=$lookup_path command -v "$tool")"; then
     printf '#!/bin/bash\nexec %q "$@"\n' "$executable" > "$TMP_ROOT/bin/$tool"
     chmod +x "$TMP_ROOT/bin/$tool"
   fi
