@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+sha256() { sha256sum "$1" 2>/dev/null || shasum -a 256 "$1"; } # Linux has no shasum
 
 # Acquire contract (ADR-0009): the network phase mirrors complete upstream
 # inventories into tracked staging and touches nothing else — no surfaces, no
@@ -134,8 +135,8 @@ printf '#!/bin/sh\necho run\n' > "$PACK/scripts/run.sh"
 chmod +x "$PACK/scripts/run.sh"
 tar -czf "$WK/site-pack.tar.gz" -C "$PACK" .
 write_index() { # archive file name under $WK
-  jq -n --arg md "sha256:$(shasum -a 256 "$WK/site-skill/SKILL.md" | cut -d' ' -f1)" \
-    --arg ar "sha256:$(shasum -a 256 "$WK/$1" | cut -d' ' -f1)" --arg arurl "/.well-known/agent-skills/$1" \
+  jq -n --arg md "sha256:$(sha256 "$WK/site-skill/SKILL.md" | cut -d' ' -f1)" \
+    --arg ar "sha256:$(sha256 "$WK/$1" | cut -d' ' -f1)" --arg arurl "/.well-known/agent-skills/$1" \
     '{skills:[
       {name:"site-skill",type:"skill-md",url:"/.well-known/agent-skills/site-skill/SKILL.md",digest:$md},
       {name:"site-pack",type:"archive",url:$arurl,digest:$ar}]}' > "$WK/index.json"

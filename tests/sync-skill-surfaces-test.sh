@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+sha256() { sha256sum "$1" 2>/dev/null || shasum -a 256 "$1"; } # Linux has no shasum
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP_ROOT="$(mktemp -d)"
@@ -352,14 +353,14 @@ jq -e 'any(.warnings[]; .message | contains("recovered stale topology lock"))' \
 rm -rf "$HOME_ROOT/.agents/skills"
 mkdir -p "$HOME_ROOT/symlink-target"
 ln -s "$HOME_ROOT/symlink-target" "$HOME_ROOT/.agents/skills"
-claude_hash="$(shasum -a 256 "$HOME_ROOT/.claude/skills/repo-both/SKILL.md" | cut -d' ' -f1)"
+claude_hash="$(sha256 "$HOME_ROOT/.claude/skills/repo-both/SKILL.md" | cut -d' ' -f1)"
 set +e
 run_distribute --json > "$FIXTURE/symlink.json"
 symlink_exit=$?
 set -e
 test "$symlink_exit" -eq 1
 jq -e 'any(.errors[]; contains("symlinked skill surface root"))' "$FIXTURE/symlink.json" >/dev/null
-test "$(shasum -a 256 "$HOME_ROOT/.claude/skills/repo-both/SKILL.md" | cut -d' ' -f1)" = "$claude_hash"
+test "$(sha256 "$HOME_ROOT/.claude/skills/repo-both/SKILL.md" | cut -d' ' -f1)" = "$claude_hash"
 
 # Manual-only skills get disable-model-invocation: true and agents/openai.yaml
 # on distribute without modifying tracked staging or triggering --check drift.
