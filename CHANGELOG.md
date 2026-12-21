@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- GitHub rules: a repository has no CI by default; only `agent-scripts` and `emacs.d` have local CI, and `ship` runs only the shipped repository's CI or reports "shipped, no CI".
+
 - `herdr-coordinator`: the bug reviewer (Codex, Pi, agy) uses the review skill chosen by diff size, `ponytail-review` or `code-review`, and reads the manual-only `code-review` by its path.
 
 - Refreshed staged third-party skills (addyosmani 6d9652e, danyuchn d0840dc, matt 6634aff, smarzban 8a804d0) and regenerated the selection-preserving skills matrix.

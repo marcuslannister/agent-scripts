@@ -20,15 +20,16 @@
 ## Issues and CI
 
 - If an issue is fixed on `main` with proof, comment with the proof and commit or PR. Then close it.
-- Do not use GitHub CI. Do not wait for GitHub Actions runs or report them. CI is local: the user's machines `x230` (Linux, `sh`) and `nuc8` (Windows 10, PowerShell, no WSL) are the CI runners.
-- Local CI checks both `agent-scripts` and `emacs.d` on both machines, whichever of them you ship. Checkouts: `~/Projects/agent-scripts` on both; `emacs.d` is `~/.emacs.d` on `nuc8` and `~/Projects/emacs.d` on `x230`.
+- A repository has no CI by default. Only the repositories in the next line have CI. Do not add CI to another repository unless I ask.
+- CI with local runners: `agent-scripts` and `emacs.d`. The runners are my machines `x230` (Linux, `sh`) and `nuc8` (Windows 10, PowerShell, no WSL). Checkouts: `~/Projects/agent-scripts` on both; `emacs.d` is `~/.emacs.d` on `nuc8` and `~/Projects/emacs.d` on `x230`.
+- Do not use GitHub CI. Do not wait for GitHub Actions runs or report them, also in a repository that has `.github/workflows/`.
 - To run local CI, connect with `ssh`. On `nuc8`, run the scripts in a Git Bash login shell (`& "C:\Program Files\Git\bin\bash.exe" -l -s`), not in PowerShell. In each checkout, run `git status -sb`, then `git pull --ff-only`, then the tests: `agent-tooling/verify.sh` for `agent-scripts` (after the install steps of `.github/workflows/ci.yml`), and `./test-startup.sh` and each `tests/*.el` file for `emacs.d`. If a checkout has local changes or cannot fast-forward, stop on that checkout and report it. Run the two machines at the same time.
 - `fix ci` authorizes pull, commit, and push. Fix and run local CI again until it passes.
 
 ## Shipping and releases
 
 - Only the user can start `ship`, by asking in the current task. Task completion does not authorize shipping.
-- `ship` means: update the changelog, make grouped commits, push, then pull. Then run local CI on `x230` and `nuc8`, and report "shipped" only when both pass. Report by name each machine that failed, could not be reached, or cannot run the tests.
+- `ship` means: update the changelog, make grouped commits, push, then pull. If the repository has CI (see Issues and CI), run its local CI on `x230` and `nuc8`, and report "shipped" only when both pass. Report by name each machine that failed, could not be reached, or cannot run the tests. If it has no CI, report "shipped, no CI".
 - Publish a version or artifact only after an explicit `release` or `publish` request. A tag or push is not a release.
 - Before finishing a release, check that the docs and notes contain the current changelog. Fix missing or stale content.
 - Match the existing changelog style. Prefer one-line bullets. Do not wrap prose manually. Thank `@login` for user-visible work by other people. Do not thank the repository owner for their own changes.
