@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `herdr-coordinator`: the bug reviewer (Codex, Pi, agy) uses the review skill chosen by diff size, `ponytail-review` or `code-review`, and reads the manual-only `code-review` by its path.
+
 - Refreshed staged third-party skills (addyosmani 6d9652e, danyuchn d0840dc, matt 6634aff, smarzban 8a804d0) and regenerated the selection-preserving skills matrix.
 
 - The skill topology policy and manual Codex plugin upgrades handle Windows `jq` line endings without requiring a newer version of `jq`. Both checks now fail if `jq` cannot read the sources list.
