@@ -32,12 +32,12 @@ cat > "$FIXTURE/agent-tooling/sources.json" <<'JSON'
       }
     },
     {
-      "id": "claude-mem",
+      "id": "big-plugin",
       "classification": "dual-plugin",
-      "repo": "thedotmack/claude-mem",
+      "repo": "example/big-plugin",
       "plugin": {
-        "name": "claude-mem",
-        "marketplaces": { "claude": "thedotmack", "codex": "claude-mem-local" }
+        "name": "big-plugin",
+        "marketplaces": { "claude": "example", "codex": "big-plugin-local" }
       }
     }
   ]
@@ -102,7 +102,7 @@ BASH
 chmod +x "$BIN/codex"
 
 cat > "$STATE/repo-map.json" <<'JSON'
-{"tw93/Waza":"waza","thedotmack/claude-mem":"claude-mem-local"}
+{"tw93/Waza":"waza","example/big-plugin":"big-plugin-local"}
 JSON
 
 run() { # extra-args...
@@ -110,9 +110,9 @@ run() { # extra-args...
 }
 
 # Healthy registry: report only, no mutation, exit 0.
-printf '%s\n' waza claude-mem-local > "$STATE/marketplaces"
+printf '%s\n' waza big-plugin-local > "$STATE/marketplaces"
 cp "$STATE/marketplaces" "$STATE/roots"
-printf '%s\n' waza@waza claude-mem@claude-mem-local > "$STATE/plugins"
+printf '%s\n' waza@waza big-plugin@big-plugin-local > "$STATE/plugins"
 : > "$STATE/calls.log"
 run > "$TMP_ROOT/healthy.out"
 grep -q 'matches every expected marketplace and plugin' "$TMP_ROOT/healthy.out"
@@ -121,7 +121,7 @@ grep -Eq 'marketplace (add|remove)|plugin add' "$STATE/calls.log" \
 
 # Desynced registry: the roots survive, so a plain add would refuse.
 printf '%s\n' waza > "$STATE/marketplaces"
-printf '%s\n' waza claude-mem-local > "$STATE/roots"
+printf '%s\n' waza big-plugin-local > "$STATE/roots"
 printf '%s\n' waza@waza > "$STATE/plugins"
 : > "$STATE/calls.log"
 set +e
@@ -129,7 +129,7 @@ run > "$TMP_ROOT/report.out" 2> "$TMP_ROOT/report.err"
 report_exit=$?
 set -e
 test "$report_exit" -eq 1
-grep -q 'claude-mem' "$TMP_ROOT/report.out"
+grep -q 'big-plugin' "$TMP_ROOT/report.out"
 grep -q '1 Codex entry desynced' "$TMP_ROOT/report.err"
 grep -Eq 'marketplace (add|remove)|plugin add' "$STATE/calls.log" \
   && { echo "report mutated a desynced registry" >&2; exit 1; }
@@ -137,11 +137,11 @@ grep -Eq 'marketplace (add|remove)|plugin add' "$STATE/calls.log" \
 # --fix removes the stale root first, then re-adds and installs.
 : > "$STATE/calls.log"
 run --fix > "$TMP_ROOT/fix.out"
-grep -Fxq claude-mem-local "$STATE/marketplaces"
-grep -Fxq claude-mem@claude-mem-local "$STATE/plugins"
-grep -Fxq 'plugin marketplace remove claude-mem-local' "$STATE/calls.log"
-grep -Fxq 'plugin marketplace add thedotmack/claude-mem' "$STATE/calls.log"
-grep -Fxq 'plugin add claude-mem@claude-mem-local' "$STATE/calls.log"
+grep -Fxq big-plugin-local "$STATE/marketplaces"
+grep -Fxq big-plugin@big-plugin-local "$STATE/plugins"
+grep -Fxq 'plugin marketplace remove big-plugin-local' "$STATE/calls.log"
+grep -Fxq 'plugin marketplace add example/big-plugin' "$STATE/calls.log"
+grep -Fxq 'plugin add big-plugin@big-plugin-local' "$STATE/calls.log"
 # The healthy source is left alone.
 grep -Fxq 'plugin marketplace remove waza' "$STATE/calls.log" \
   && { echo "--fix touched a healthy source" >&2; exit 1; }
@@ -151,20 +151,20 @@ run > "$TMP_ROOT/second.out"
 grep -q 'matches every expected marketplace and plugin' "$TMP_ROOT/second.out"
 
 # A registered marketplace with a missing plugin installs the plugin only. Re-adding
-# it would discard a snapshot that costs a full clone — 25 minutes for claude-mem.
-printf '%s\n' waza claude-mem-local > "$STATE/marketplaces"
+# it would discard a snapshot that costs a full clone — 25 minutes for a large plugin repo.
+printf '%s\n' waza big-plugin-local > "$STATE/marketplaces"
 cp "$STATE/marketplaces" "$STATE/roots"
 printf '%s\n' waza@waza > "$STATE/plugins"
 : > "$STATE/calls.log"
 run --fix > "$TMP_ROOT/plugin-only.out"
-grep -Fxq claude-mem@claude-mem-local "$STATE/plugins"
-grep -Fxq 'plugin add claude-mem@claude-mem-local' "$STATE/calls.log"
+grep -Fxq big-plugin@big-plugin-local "$STATE/plugins"
+grep -Fxq 'plugin add big-plugin@big-plugin-local' "$STATE/calls.log"
 grep -Eq 'plugin marketplace (add|remove)' "$STATE/calls.log" \
   && { echo "--fix re-added a registered marketplace" >&2; exit 1; }
 
 # A failing add is reported, not swallowed.
 printf '%s\n' waza > "$STATE/marketplaces"
-printf '%s\n' waza claude-mem-local > "$STATE/roots"
+printf '%s\n' waza big-plugin-local > "$STATE/roots"
 printf '%s\n' waza@waza > "$STATE/plugins"
 rm -f "$STATE/repo-map.json"
 printf '{"tw93/Waza":"waza"}\n' > "$STATE/repo-map.json"

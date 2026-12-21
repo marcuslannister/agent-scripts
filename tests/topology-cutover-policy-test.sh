@@ -38,7 +38,7 @@ printf '%s\n' '#!/usr/bin/env bash' 'exit 0' > "$TOOLING/distribution-topology/t
 printf '%s\n' '#!/usr/bin/env bash' 'exit 0' > "$TOOLING/distribution-topology/adapters/plugin-both.sh"
 printf '%s\n' '{"version":1,"sources":[]}' > "$TOOLING/skill-topology.json"
 printf '%s\n' '#!/usr/bin/env bash' 'exit 0' > "$TOOLING/update-repo-skills.sh"
-printf '%s\n' 'codex plugin marketplace upgrade claude-mem-local' >> "$TOOLING/update-skill-topology.sh"
+printf '%s\n' 'codex plugin marketplace upgrade big-plugin-local' >> "$TOOLING/update-skill-topology.sh"
 printf '%s\n' 'CLAUDE_ROOT="$HOME/.claude/skills"' 'ln -sfn a b' >> "$FIXTURE/scripts/sync-skills"
 
 if "$POLICY" "$FIXTURE" > "$TMP_ROOT/out" 2>&1; then

@@ -36,12 +36,12 @@ cat > "$FIXTURE/sources.json" <<'JSON'
       }
     },
     {
-      "id": "claude-mem",
+      "id": "big-plugin",
       "classification": "dual-plugin",
-      "repo": "thedotmack/claude-mem",
+      "repo": "example/big-plugin",
       "plugin": {
-        "name": "claude-mem",
-        "marketplaces": { "claude": "thedotmack", "codex": "claude-mem-local" },
+        "name": "big-plugin",
+        "marketplaces": { "claude": "example", "codex": "big-plugin-local" },
         "codexUpgrade": "manual"
       }
     },
@@ -71,9 +71,9 @@ cat > "$BIN/claude" <<'BASH'
 printf '%s\n' "claude $*" >> "$PLUGIN_LOG"
 case "$*" in
   'plugin list --json')
-    printf '[{"id":"waza@waza"},{"id":"claude-mem@thedotmack"}]\n'
+    printf '[{"id":"waza@waza"},{"id":"big-plugin@example"}]\n'
     ;;
-  'plugin marketplace update thedotmack')
+  'plugin marketplace update example')
     printf 'boom: marketplace update failed\n' >&2
     exit 1
     ;;
@@ -102,7 +102,7 @@ rg -Fx 'claude plugin marketplace update waza' "$PLUGIN_LOG" >/dev/null
 rg -Fx 'claude plugin update waza@waza' "$PLUGIN_LOG" >/dev/null
 
 # Manual-upgrade marker: the doomed Codex marketplace call never runs.
-rg -q 'codex plugin marketplace upgrade claude-mem-local' "$PLUGIN_LOG" \
+rg -q 'codex plugin marketplace upgrade big-plugin-local' "$PLUGIN_LOG" \
   && { echo "FAIL: manual-upgrade marketplace was upgraded anyway" >&2; exit 1; }
 rg -F 'manual-upgrade (ADR-0007)' "$STATE/out" >/dev/null
 
@@ -116,8 +116,8 @@ rg -q 'claude plugin install' "$PLUGIN_LOG" \
 rg -F 'absent-plugin: Claude plugin absent@absent-marketplace not installed' "$STATE/out" >/dev/null
 
 # A failing marketplace update is one warning, and the run still succeeds.
-rg -F 'claude-mem: Claude marketplace update failed' "$STATE/err" >/dev/null
-rg -q 'claude plugin update claude-mem@thedotmack' "$PLUGIN_LOG" \
+rg -F 'big-plugin: Claude marketplace update failed' "$STATE/err" >/dev/null
+rg -q 'claude plugin update big-plugin@example' "$PLUGIN_LOG" \
   && { echo "FAIL: plugin update ran after its marketplace update failed" >&2; exit 1; }
 
 # Windows jq.exe writes CRLF; no \r may leak into marketplace names or ids.

@@ -6,7 +6,7 @@ set -uo pipefail
 # Codex can lose its marketplace and installed-plugin records while the snapshots
 # stay on disk. `plugin marketplace list` then reports nothing while `plugin
 # marketplace add` refuses with "already added from a different source" — for
-# claude-mem re-adding means a full 330MB clone that cannot finish. Observed
+# a large plugin repo re-adding means a full clone that cannot finish. Observed
 # after a Codex CLI reinstall.
 #
 # Reports by default. --fix re-registers each expected marketplace and plugin
@@ -82,7 +82,7 @@ plugin_installed() { # plugin_id
 repair_source() { # source_id repo marketplace plugin_id market_state
   local source_id="$1" repo="$2" marketplace="$3" plugin_id="$4" market_state="$5"
   # A registered marketplace is left alone: re-adding it throws away a snapshot
-  # that Codex rebuilds with a full clone, which for claude-mem is half an hour.
+  # that Codex rebuilds with a full clone, which for a large plugin repo takes half an hour.
   if [ "$market_state" != present ]; then
     # Remove first: a lost registry entry leaves a stale root behind that makes a
     # plain add refuse. Removing an entry Codex no longer lists is not an error.

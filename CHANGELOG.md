@@ -6,6 +6,10 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Remove the last claude-mem names: the `repair-codex-registry.sh` comments and the plugin test fixtures now use a generic large plugin, and `context-audit` no longer names claude-mem hook entries.
+
+- `sync-skill-surfaces-test.sh` and `update-skill-topology-acquire-test.sh` use `sha256sum` when it exists. Linux has no `shasum`, so `verify.sh` failed on `x230`.
+
 - `CLAUDE.md`: the own skills live in `other-skills/marcus/` (ADR-0014). `skills/` holds the skills of the upstream repo, and `codex-skills/` holds Codex-only skills. The old line called `skills/` and `codex-skills/` the only repo-owned skill folders.
 
 - `build-codex-instructions.sh` sorts the rule files in the C locale. Under `en_US.UTF-8` (Linux), `github.md` sorted before `git.md`, so `verify.sh` reported `AGENTS.codex.md` as stale.

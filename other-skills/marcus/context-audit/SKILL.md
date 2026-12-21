@@ -90,8 +90,8 @@ then approve the hooks once in a Codex TUI (`t`), started outside
 herdr. In the other order every hook of the plugin fails, and Codex
 sessions are not saved to Mem.
 
-Remove hook entries of removed plugins (the old `claude-mem`
-`[hooks.state]` entries in Codex).
+Remove hook entries of removed plugins (their `[hooks.state]` entries
+in Codex).
 
 ### Always-loaded rules
 
