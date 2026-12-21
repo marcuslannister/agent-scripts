@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `CLAUDE.md`: the own skills live in `other-skills/marcus/` (ADR-0014). `skills/` holds the skills of the upstream repo, and `codex-skills/` holds Codex-only skills. The old line called `skills/` and `codex-skills/` the only repo-owned skill folders.
+
 - `build-codex-instructions.sh` sorts the rule files in the C locale. Under `en_US.UTF-8` (Linux), `github.md` sorted before `git.md`, so `verify.sh` reported `AGENTS.codex.md` as stale.
 
 - `global/rules/github.md`: GitHub CI is not used. `ship` and `fix ci` run local CI over `ssh` on `x230` (Linux) and `nuc8` (Windows 10): pull the checkout, then run the repository's tests. Regenerate `global/AGENTS.codex.md`.
