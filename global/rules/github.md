@@ -21,7 +21,8 @@
 
 - If an issue is fixed on `main` with proof, comment with the proof and commit or PR. Then close it.
 - Do not use GitHub CI. Do not wait for GitHub Actions runs or report them. CI is local: the user's machines `x230` (Linux, `sh`) and `nuc8` (Windows 10, PowerShell, no WSL) are the CI runners.
-- To run local CI, connect with `ssh`. In the repository's checkout on the machine (`~/Projects/<repo>`, or `~/.emacs.d` for the Emacs configuration), run `git status -sb`, then `git pull --ff-only`, then the repository's tests (for example `agent-tooling/verify.sh`). If the checkout has local changes or cannot fast-forward, stop on that machine and report it. Run the two machines at the same time.
+- Local CI checks both `agent-scripts` and `emacs.d` on both machines, whichever of them you ship. Checkouts: `~/Projects/agent-scripts` on both; `emacs.d` is `~/.emacs.d` on `nuc8` and `~/Projects/emacs.d` on `x230`.
+- To run local CI, connect with `ssh`. On `nuc8`, run the scripts in a Git Bash login shell (`& "C:\Program Files\Git\bin\bash.exe" -l -s`), not in PowerShell. In each checkout, run `git status -sb`, then `git pull --ff-only`, then the tests: `agent-tooling/verify.sh` for `agent-scripts` (after the install steps of `.github/workflows/ci.yml`), and `./test-startup.sh` and each `tests/*.el` file for `emacs.d`. If a checkout has local changes or cannot fast-forward, stop on that checkout and report it. Run the two machines at the same time.
 - `fix ci` authorizes pull, commit, and push. Fix and run local CI again until it passes.
 
 ## Shipping and releases

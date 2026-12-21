@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `global/rules/github.md`: local CI checks both `agent-scripts` and `emacs.d` on `x230` and `nuc8`, names the checkouts, and runs `nuc8` in a Git Bash login shell, which has `shasum` and the MSYS2 Python on `PATH`. Regenerate `global/AGENTS.codex.md`.
+
 - Remove the last claude-mem names: the `repair-codex-registry.sh` comments and the plugin test fixtures now use a generic large plugin, and `context-audit` no longer names claude-mem hook entries.
 
 - `sync-skill-surfaces-test.sh` and `update-skill-topology-acquire-test.sh` use `sha256sum` when it exists. Linux has no `shasum`, so `verify.sh` failed on `x230`.
