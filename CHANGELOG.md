@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (addyosmani 6d9652e, danyuchn d0840dc, matt 6634aff, smarzban 8a804d0) and regenerated the selection-preserving skills matrix.
+
 - The skill topology policy and manual Codex plugin upgrades handle Windows `jq` line endings without requiring a newer version of `jq`. Both checks now fail if `jq` cannot read the sources list.
 
 - `verify.sh`: run symlink fixtures with native links in Git Bash, keep Windows shims and runtime tools available in isolated tests, and skip permission tests only when the fixture does not enforce the requested mode.

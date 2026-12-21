@@ -13,10 +13,10 @@
 | `agent-transcript` | steipete/agent-scripts | skill | N | N | ~697 |
 | `aihot` | KKKKhazix/khazix-skills | skill | N | N | ~474 |
 | `algorithmic-art` | anthropics/skills | skill | N | N | ~4933 |
-| `anvil-advanced-ops` | marcus | skill | Y | Y | ~1428 |
+| `anvil-advanced-ops` | marcus | skill | Y | Y | ~1394 |
 | `asd-ste100-skill` | danyuchn/asd-ste100-skill | skill | Y | Y | ~4122 |
 | `ask-matt` | mattpocock/skills | skill | N | Y | ~3152 |
-| `autoreview` | steipete/agent-scripts | skill | N | N | ~4882 |
+| `autoreview` | steipete/agent-scripts | skill | N | N | ~4899 |
 | `beeper` | steipete/agent-scripts | skill | N | N | ~250 |
 | `behavior-validator` | steipete/agent-scripts | skill | N | N | ~939 |
 | `brand-guidelines` | anthropics/skills | skill | N | N | ~558 |
@@ -38,7 +38,7 @@
 | `codex-first` | steipete/agent-scripts | skill | N | N | ~4888 |
 | `codex-huge-context` | steipete/agent-scripts | skill | N | N | ~4015 |
 | `codexbar` | steipete/agent-scripts | skill | N | N | ~700 |
-| `context-audit` | marcus | skill | Y | Y | ~1610 |
+| `context-audit` | marcus | skill | Y | Y | ~1557 |
 | `crabbox` | steipete/agent-scripts | skill | N | N | ~2377 |
 | `create-cli` | steipete/agent-scripts | skill | N | N | ~834 |
 | `design-control-loop` | humanlayer/skills | skill | N | N | ~3850 |
@@ -74,7 +74,7 @@
 | `grilling` | mattpocock/skills | skill | N | Y | ~477 |
 | `handoff` | mattpocock/skills | skill | N | Y | ~284 |
 | `herdr` | herdrdev/herdr | skill | Y | Y | ~3792 |
-| `herdr-coordinator` | marcus | skill | Y | Y | ~10628 |
+| `herdr-coordinator` | marcus | skill | Y | Y | ~10627 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
 | `implement` | mattpocock/skills | skill | N | Y | ~174 |
@@ -181,7 +181,7 @@
 | `retro` | mattpocock/skills | skill | N | Y | ~1094 |
 | `rpi` | humanlayer/skills | skill | N | N | ~1339 |
 | `scaffold-exercises` | mattpocock/skills | skill | N | Y | ~897 |
-| `session-viewer` | steipete/agent-scripts | skill | N | N | ~1105 |
+| `session-viewer` | steipete/agent-scripts | skill | N | N | ~1126 |
 | `setup-matt-pocock-skills` | mattpocock/skills | skill | N | Y | ~1883 |
 | `setup-pre-commit` | mattpocock/skills | skill | N | N | ~564 |
 | `setup-ts-deep-modules` | mattpocock/skills | skill | N | Y | ~1921 |
@@ -222,8 +222,8 @@
 | `to-spec` | mattpocock/skills | skill | N | Y | ~760 |
 | `to-tickets` | mattpocock/skills | skill | N | Y | ~1441 |
 | `triage` | mattpocock/skills | skill | N | Y | ~1639 |
-| `tsk-cli` | smarzban/tsk | skill | N | N | ~3462 |
-| `tsk-coordinator` | smarzban/tsk | skill | N | N | ~2511 |
+| `tsk-cli` | smarzban/tsk | skill | N | N | ~1289 |
+| `tsk-coordinator` | smarzban/tsk | skill | N | N | ~1102 |
 | `twilio-sms` | steipete/agent-scripts | skill | N | N | ~1060 |
 | `video-transcript-downloader` | steipete/agent-scripts | skill | N | N | ~558 |
 | `visual-explainer` | nicobailon/visual-explainer | skill | N | N | ~2181 |
