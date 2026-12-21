@@ -27,6 +27,9 @@ run_case() {
       ;;
   esac
   mkdir -p "$bin" "$codex_bin_dir" "$(dirname "$codex_package")"
+  # Test both npm layouts independently of the platform-specific CLI policy.
+  printf '#!/usr/bin/env bash\necho Linux\n' > "$bin/uname"
+  chmod +x "$bin/uname"
 
   cat > "$bin/claude" <<'EOF'
 #!/usr/bin/env bash
