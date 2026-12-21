@@ -25,6 +25,9 @@ seed_repo() { # path marker
 
 seed_repo "$UPSTREAM" first
 seed_repo "$OTHER" other
+# Match the absolute path spelling returned by Git for Windows.
+UPSTREAM="$(git -C "$UPSTREAM" rev-parse --show-toplevel)"
+OTHER="$(git -C "$OTHER" rev-parse --show-toplevel)"
 
 source "$REPO_ROOT/agent-tooling/lib-copies.sh"
 source "$REPO_ROOT/agent-tooling/lib-staging.sh"
