@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- GitHub rules: an `agent-scripts` ship skips local CI only when it only modifies `CHANGELOG.md`, `README.md`, `GLOSSARY.md`, or `docs/**/*.md`.
+
 - GitHub rules: a repository has no CI by default; only `agent-scripts` and `emacs.d` have local CI, and `ship` runs only the shipped repository's CI or reports "shipped, no CI".
 
 - `herdr-coordinator`: the bug reviewer (Codex, Pi, agy) uses the review skill chosen by diff size, `ponytail-review` or `code-review`, and reads the manual-only `code-review` by its path.
