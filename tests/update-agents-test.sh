@@ -189,6 +189,11 @@ EOF
     rm "$codex_bin_dir/codex"
     rmdir "$codex_bin_dir"
     chmod 555 "$npm_prefix"
+    if [ -w "$npm_prefix" ]; then
+      echo 'SKIP unwritable npm prefix test: chmod 555 leaves the prefix writable'
+      chmod 755 "$npm_prefix"
+      return
+    fi
     if PATH="$bin:/usr/bin:/bin" \
       NPM_PREFIX="$npm_prefix" \
       NPM_WINDOWS_PREFIX="$npm_windows_prefix" \
