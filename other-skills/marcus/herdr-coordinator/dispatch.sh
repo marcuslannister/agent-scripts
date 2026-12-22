@@ -13,21 +13,31 @@ interval="${DISPATCH_INTERVAL:-3}"
 tries="${DISPATCH_TRIES:-10}"
 dialog='Trust this folder|need review|Do you trust|Do you want to proceed'  # keep the same as wait-settled.sh; see screen-strings.md
 
-state() { herdr agent get "$name" 2>/dev/null | jq -r '.result.agent.agent_status // .result.agent_status // "unknown"'; }
+state() {
+  local j; j=$(herdr agent get "$name" 2>/dev/null)
+  if [[ $j =~ \"agent_status\":\"([^\"]*)\" ]]; then printf '%s\n' "${BASH_REMATCH[1]}"
+  else printf '%s' "$j" | jq -r '.result.agent.agent_status // .result.agent_status // "unknown"'; fi
+}
 blocked_screen() { # exit 2 with the screen when the agent is blocked or shows a dialog; $1 is an extra note
-  local st screen
+  local st raw _l _start _i screen="" _dm
+  local _nl=()
   st=$(state)
-  screen=$(herdr pane read "$pane" --source visible 2>/dev/null | rg -v '^\s*$' | tail -n 15)
-  if [ "$st" = blocked ] || printf '%s' "$screen" | rg -qi "$dialog"; then
+  raw=$(herdr pane read "$pane" --source visible 2>/dev/null || true)
+  while IFS= read -r _l; do [[ $_l =~ [^[:space:]] ]] && _nl+=("$_l"); done <<<"$raw"
+  _start=$(( ${#_nl[@]} > 15 ? ${#_nl[@]} - 15 : 0 ))
+  for ((_i=_start; _i<${#_nl[@]}; _i++)); do screen+="${_nl[_i]}"$'\n'; done
+  shopt -s nocasematch; [[ $screen =~ $dialog ]]; _dm=$?; shopt -u nocasematch
+  if [ "$st" = blocked ] || [ "$_dm" -eq 0 ]; then
     echo "$name: dialog waits in pane $pane ($st). Ask the user before you answer it:${1:+ $1}"
-    printf '%s\n' "$screen"; exit 2
+    printf '%s' "$screen"; exit 2
   fi
 }
 
 if [ "$resend" = 1 ]; then
   [ $# -eq 2 ] || usage
   name="$1" prompt="$2"
-  pane=$(herdr agent get "$name" 2>/dev/null | jq -r '.result.agent.pane_id // empty')
+  j=$(herdr agent get "$name" 2>/dev/null)
+  if [[ $j =~ \"pane_id\":\"([^\"]*)\" ]]; then pane="${BASH_REMATCH[1]}"; else pane=$(printf '%s' "$j" | jq -r '.result.agent.pane_id // empty'); fi
   [ -n "$pane" ] || { echo "$name: no such agent" >&2; exit 1; }
   # The agent can go back to the eaten prompt after the user answers the dialog: a second prompt would duplicate it.
   [ "$(state)" = working ] && { echo "$name: already working, so the prompt was not sent again" >&2; echo "$pane"; exit 0; }
@@ -35,33 +45,33 @@ else
   [ $# -ge 3 ] || usage
   name="$1" kind="$2" prompt="$3"; shift 3
   [ "${1:-}" = "--" ] && shift
-  pane=$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" --label "$name" --no-focus \
-    | jq -r '.result.root_pane.pane_id // empty')
+  j=$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" --label "$name" --no-focus)
+  if [[ $j =~ \"pane_id\":\"([^\"]*)\" ]]; then pane="${BASH_REMATCH[1]}"; else pane=$(printf '%s' "$j" | jq -r '.result.root_pane.pane_id // empty'); fi
   [ -n "$pane" ] || { echo "$name: tab create failed" >&2; exit 1; }
 
-  for _ in $(seq "$tries"); do
+  for (( _t=1; _t<=tries; _t++ )); do
     out=$(herdr agent start "$name" --kind "$kind" --pane "$pane" -- "$@" 2>&1)
-    printf '%s' "$out" | rg -q agent_pane_busy || break  # the shell of a new tab can need some seconds
-    sleep "$interval"
+    [[ $out == *agent_pane_busy* ]] || break  # the shell of a new tab can need some seconds
+    [ "$interval" = 0 ] || sleep "$interval"
   done
-  if ! printf '%s' "$out" | rg -q 'agent_started|agent_not_ready|"agent"'; then
+  if ! [[ $out =~ agent_started|agent_not_ready|\"agent\" ]]; then
     echo "$name: agent start failed: $out" >&2; exit 1
   fi
 fi
 
 # Wait until the agent is ready; stop at the first dialog.
-for _ in $(seq "$tries"); do
+for (( _t=1; _t<=tries; _t++ )); do
   blocked_screen
   case $(state) in idle|done) break ;; esac  # an agent that finished an earlier turn shows done
-  sleep "$interval"
+  [ "$interval" = 0 ] || sleep "$interval"
 done
 blocked_screen
 
 herdr agent prompt "$name" "$prompt" >/dev/null || { echo "$name: prompt failed" >&2; exit 1; }
 # A dialog that opens after start can eat the prompt, and the answer of `agent prompt` can show the old state
 # (`done`), so wait until the agent works.
-for _ in $(seq "$tries"); do
-  sleep "$interval"
+for (( _t=1; _t<=tries; _t++ )); do
+  [ "$interval" = 0 ] || sleep "$interval"
   # Test working first: an agent that took the prompt can ask for a tool at once, and that is not an eaten prompt.
   [ "$(state)" = working ] && { echo "$pane"; exit 0; }
   blocked_screen "The prompt was sent before this dialog. If the screen shows that the agent took it, answer the dialog and do not resend."
