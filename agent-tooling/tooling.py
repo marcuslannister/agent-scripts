@@ -592,6 +592,7 @@ class _HttpsOnlyRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 _WK_OPENER = urllib.request.build_opener(_HttpsOnlyRedirect)
+_WK_OPENER.addheaders = [("User-Agent", "agent-scripts/1.0")]  # some hosts (metrix.bar) answer 403 to the default Python-urllib agent
 WK_MAX_ENTRIES, WK_MAX_BYTES = 1000, 25 * 1024 * 1024
 WK_MAX_TAR_STREAM = 26 * 1024 * 1024  # file data plus headers, PAX/GNU records, and padding
 
