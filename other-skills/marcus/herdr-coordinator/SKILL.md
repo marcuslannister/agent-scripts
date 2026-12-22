@@ -1,6 +1,6 @@
 ---
 name: herdr-coordinator
-description: "Make this session the coordinator (Method B), not an implementer. Analyze the work, split it into tasks by coupling and size, decide which tasks can run in parallel, and choose an agent for each task: match each task to a tier (basic, standard, advanced, expert), and ask the user once in a session whether the tiers use the Claude models of the table or the account default. Start each worker in a new Herdr tab, wait until it is really done, review the result with a review skill and a bug reviewer from another vendor (Codex or Pi), pass information between agents, and report to the user. Use only when the user explicitly invokes herdr-coordinator."
+description: "Make this session the coordinator (Method B), not an implementer. Analyze the work, split it into tasks by coupling and size, decide which tasks can run in parallel, and choose an agent for each task: match each task to a role of the role table (plan, design, develop, ui-develop, core-develop, verify, chore, Worker), and use the model that the user gives in place of the table value. Start each worker in a new Herdr tab, wait until it is really done, review the result with a review skill and a bug reviewer from another vendor (Codex or Pi), pass information between agents, and report to the user. Use only when the user explicitly invokes herdr-coordinator."
 disable-model-invocation: true
 ---
 
@@ -20,7 +20,7 @@ Design background: `~/Projects/home/docs/research/herdr-multi-agent-roles.md` ("
 2. Use the Herdr CLI to create tabs and to start and inspect agents (`herdr tab create`, `herdr agent start / list / get / read / prompt`). If you are not sure of an argument, read `herdr <command> --help` first. Do not guess. Do not run bare `herdr`, because it opens the TUI.
 3. Read your own section in [Agents](#agents). Learn how your host tells you that a background command ended.
 4. The folder of this skill (`~/.claude/skills/herdr-coordinator/` or `~/.agents/skills/herdr-coordinator/`) has two scripts: `dispatch.sh` starts a worker (step 5), and `wait-settled.sh` is the monitor (step 6).
-5. Planning is your own job. The user starts this session on the model of their choice, and this skill pins none. Note your own model and effort: step 3 orders the model options by it, and a handover (step 8) starts the new coordinator on it.
+5. Planning is your own job. The user starts this session on the model of their choice, and this skill pins none (the role table recommends Sonnet with the default effort). Note your own model and effort: step 3 orders the model options by it, and a handover (step 8) starts the new coordinator on it.
 
 ## 1. Understand the work
 
@@ -30,7 +30,7 @@ Do small lookups (paths, symbols, call sites, tests) yourself, not in a Herdr ta
 
 Look at the current state: does `herdr agent list` show other agents in the same checkout (a short list: `herdr agent list | jq -r '.result.agents[] | [.name // "-", .tab_id, .agent_status, .cwd] | @tsv'`), and does `git status` show changes that are not yours? Ask the questions that change the split now. When the user sends a screenshot, ask whether it shows the current state or the target, and name the surface that it shows (for example tray, panel, or widget). A target read as the current state sends the work to the wrong place. If the plan is not detailed enough, and a split needs a large read of code, make an exploration the first read-only task. Its result must fit on one screen: module boundaries, interfaces, risks, and a proposed split. Do not do the read yourself.
 
-**Review of an existing change.** When the change is already in the working tree (written before this skill started, so no worker owns it), the base revision is `HEAD`, there is no task branch, and the diff is `git diff HEAD -- .`. Step 7 runs on that diff. Rework goes to a new Standard worker that works on the current branch. A rule for one task only (for example "read-only" for the reviewer) goes in its task file, not in the shared constraints of `brief.md`, because a later task in the same record may edit files.
+**Review of an existing change.** When the change is already in the working tree (written before this skill started, so no worker owns it), the base revision is `HEAD`, there is no task branch, and the diff is `git diff HEAD -- .`. Step 7 runs on that diff. Rework goes to a new `develop` worker that works on the current branch. A rule for one task only (for example "read-only" for the reviewer) goes in its task file, not in the shared constraints of `brief.md`, because a later task in the same record may edit files.
 
 ## 2. Split and order
 
@@ -50,33 +50,47 @@ If the work comes from a plan that the user approved, write the record and start
 
 ## 3. Choose the agent
 
-Set the tier and the agent kind of each task when you split it, and write them in the task table. Dispatch, rework, and handover all use the table. Do not choose again at dispatch. After a compaction or a new session, the record is the only place where the kind is.
+Set the role and the start arguments of each task when you split it, and write them in the task table. Dispatch, rework, and handover all use the table. Do not choose again at dispatch. After a compaction or a new session, the record is the only place where the kind is.
 
 Use the first rule that applies:
 
 1. The user gave a kind, model, or effort for this task: use it.
 2. The user gave one for all the work (for example "all Opus" or "all Codex this time"): use it.
-3. Otherwise, use the tier of the task. Take the first match from the top:
-   - **Reviewer**: the bug review of step 7.
-   - **Advanced**: research (a task that opens web pages, fetches documents, or reads many sources), design documents and plans, a hard problem (for example a bug with an unknown cause), and UI design and frontend code (see below).
-   - **Basic**: simple work where the task file gives the commands: monitor something, run commands, run tests, and report the output.
-   - **Standard**: all other work. This includes backend code, scripts, CI, and verification that needs judgment (E2E, screenshots, tests on a device).
-   - **Expert**: only when the user names it. If you think that a task needs it, ask.
+3. Otherwise, use the role of the task from the role table. Do not ask the user which models to use.
 
-Ask the user once in a session, before the first dispatch, which models the tiers use. Show the tier of each task in the same question. Give two options:
+The user can give a model in words, as `<role> <kind> <model> [effort]` (for example "develop codex gpt-6.3-astra"). Turn it into start arguments with the kind table below. If it gives no effort, use the effort of the role (for example `high` for core-develop, `xhigh` for develop), in the effort argument of the kind: `--effort` for claude, `model_reasoning_effort` for codex, `--thinking` for pi. For agy, the ID holds the effort: use the ID that ends with the effort of the role (for example `gemini-4-neon-xhigh` for develop). Before you write it, find the model in the model list of its kind. If it is not there, do not use a near model: ask the user to check the model name. Write each model that the user gave in the decision table. All later tasks use it.
 
-- **The Claude models** in the table below.
-- **The account default** for all tiers except reviewer: `--kind claude` with no `--model` and no `--effort`. The worker uses the model of the account, for example a model behind a gateway.
+Find the role of a task. Take the first match from the top:
 
-Put the Claude models first. If your own model is not Claude, put the account default first, because such an account often cannot call Claude models. The reviewer uses its table value with both options, because the review must come from another vendor when possible (step 7). The user can also change one tier in words, as `<tier> <kind> <model> [effort]` (for example "standard pi gpt-6.2-astra"). Turn the answer into start arguments with the kind table below. If it gives no effort, use the effort of the table value. Write the result in the decision table, one row for each tier: the tier, the kind, and the start arguments, with the permission flag. All later tasks use it, and you do not ask again. After a compaction or a handover, the decision table is the source: ask again only for a tier that is not there.
+- **Bug reviewer**: the bug review of step 7.
+- **plan**: discuss requirements, find the cause of a problem (for example a bug with an unknown cause), write a technical plan or a design document, research (a task that opens web pages, fetches documents, or reads many sources), and an exploration of code for the split (step 1).
+- **design**: visual design and prototypes, and a UI review (judge the design from screenshots).
+- **ui-develop**: UI code (see "What is UI code" below).
+- **core-develop**: a hard change or a refactor, for example a change to a shared interface, or a change across many modules.
+- **develop**: all other code. This includes backend code, scripts, and CI.
+- **verify**: verification after the work is done (tests, E2E, screenshots, tests on a device).
+- **chore**: chores, such as releases and disk cleanup.
+- **Worker**: all other work, for example simple work where the task file gives the commands: monitor something, run commands, and report the output.
 
-| Tier | Table value |
-| --- | --- |
-| Basic | `--kind claude`, `--model haiku --effort high` |
-| Standard | `--kind claude`, `--model sonnet --effort xhigh` |
-| Advanced | `--kind claude`, `--model opus --effort high` |
-| Expert | `--kind claude`, `--model fable --effort high` |
-| Reviewer | `--kind codex`, `-m gpt-6.3-astra -c model_reasoning_effort=medium` |
+The **advisor** and the **review** roles are not in this list. You start them only in these cases:
+
+- **advisor**: when you must make a hard decision: a split with no clear answer, a blocked task with more than one way out, or an objection from a worker to your decision. Dispatch it as a read-only task (step 5). The task file gives the question, the options, what to read, and the result file. The advisor does not edit files. You decide, and you write the advice and the decision in the decision table.
+- **review**: when you are not sure of a result after step 7, for example the two reviews do not agree, or the evidence is not sufficient. Dispatch it as a read-only task on the same diff.
+
+| Role | Purpose | Start arguments |
+| --- | --- | --- |
+| Coordinator | Talk with the user; plan and track work | This session. Recommended: Sonnet with the default effort. The user starts it, and this skill pins no model. |
+| plan | Discuss requirements, find causes, write technical plans | `--kind codex`, `-m gpt-6.3-astra -c model_reasoning_effort=high` |
+| design | Do visual design and prototypes | `--kind claude`, `--model opus --effort xhigh` |
+| advisor | Advise the coordinator; read only, no edits | `--kind codex`, `-m gpt-6.3-astra -c model_reasoning_effort=high` |
+| develop | Write code | `--kind claude`, `--model sonnet --effort xhigh` |
+| ui-develop | Write UI | `--kind claude`, `--model opus --effort high` |
+| core-develop | Make hard changes and refactor | `--kind codex`, `-m gpt-6.3-astra -c model_reasoning_effort=high` |
+| review | Review code again when the result is uncertain | `--kind claude`, `--model opus --effort high` |
+| verify | Verify after the work is done | `--kind agy`, `--model gemini-helium-high` |
+| chore | Do chores, such as releases and disk cleanup | `--kind claude`, `--model sonnet --effort high` |
+| Worker | Any worker with no assigned role | `--kind claude`, `--model sonnet` (the default effort: no `--effort`) |
+| Bug reviewer | The bug review of step 7 | `--kind codex`, `-m gpt-6.3-astra -c model_reasoning_effort=medium` |
 
 Kinds and their start arguments:
 
@@ -87,22 +101,20 @@ Kinds and their start arguments:
 | `pi` | `--model <provider>/<id> --thinking <level>` | `--model openai-codex/gpt-6.2-astra --thinking medium` | `pi --list-models <search>` | `--approve` (Pi asks no tool permissions; this trusts the project files) |
 | `agy` | `--model <id>`; the ID holds the effort, and agy ignores `--effort` for it | `--model gemini-4-hydrogen-high` | `agy models` | `--dangerously-skip-permissions` |
 
-Add the permission flag of the kind to the start arguments of every worker, the account default and reviewers included. Reason: a permission prompt stops a worker until you see it, and the user decided that workers run without prompts. The coordinator keeps its own permission mode. A folder trust dialog can still open: handle it as in step 5.
+Add the permission flag of the kind to the start arguments of every worker, reviewers included. Reason: a permission prompt stops a worker until you see it, and the user decided that workers run without prompts. The coordinator keeps its own permission mode. A folder trust dialog can still open: handle it as in step 5.
 
-Pass the model and the effort explicitly, except for the account default, so that a worker does not depend on the settings of the machine.
+Pass the model and the effort explicitly, except for the Worker role (the default effort) and the account default, so that a worker does not depend on the settings of the machine.
 
 Pi on Windows (Herdr 0.9.5): the first prompt can stay in the input box, and `dispatch.sh` exits 1. Send `herdr pane send-keys <pane id> Enter`, and check that the agent shows `working`.
 
-Apart from the order of the options, the kind and model of the coordinator do not change the kind of the workers.
+The kind and model of the coordinator do not change the kind of the workers.
 
-What is frontend (advanced tier):
+What is UI code (ui-develop):
 
-- Yes: UI design and all code in the frontend. This includes pages and components, styles, interaction and animation, UI text, the design system and tokens, and also frontend state, the data layer, the API client, routing, build configuration, and tests. A UI review (judge the design from screenshots) is also frontend. The UI layer of a native app is also frontend.
+- Yes: all code in the frontend. This includes pages and components, styles, interaction and animation, UI text, the design system and tokens, and also frontend state, the data layer, the API client, routing, build configuration, and tests. The UI layer of a native app is also frontend.
 - No: the backend and server API, databases, scripts, CI and deployment, and the parts of a native app outside the UI layer.
 
-An exploration task that reads code for the split (step 1) is not research. Classify it by what it explores: frontend code is advanced, and other code is standard.
-
-If the work changes the frontend and the backend, split it at the interface. The first task is the backend and the interface (standard). After you accept it, the second task is the frontend (advanced), from the real interface (step 2: dispatch B after you accept A). If the change is too small to split, give all of it to the side where most of the change is.
+If the work changes the frontend and the backend, split it at the interface. The first task is the backend and the interface (`develop`). After you accept it, the second task is the frontend (`ui-develop`), from the real interface (step 2: dispatch B after you accept A). If the change is too small to split, give all of it to the side where most of the change is.
 
 If a worker may open its own helper tabs, use this step to set their kind in the shared constraints. If the selected kind is not in `herdr agent start --help`, or its usage limit is reached, ask the user. Do not change to another kind yourself.
 
@@ -114,7 +126,7 @@ The record has four kinds of files. Keep the stable content apart from the conte
 
 - **`brief.md`**: shared by all workers. It seldom changes after you write it. At the top, say that the coordinator wrote this file, and that a worker can object to a coordinator decision in its summary. Keep the sections in this order:
   - **Required reading**: what all workers read first, and what each task reads, to the file and section.
-  - **Task table**: task, agent name, tier, agent kind, dependencies, how to verify, task file.
+  - **Task table**: task, agent name, role, agent kind, dependencies, how to verify, task file.
   - **Shared constraints**, at minimum:
     - Do only your own task. Do not start the next one. Do not edit the coordination record.
     - Work on the task branch that the task file names. The coordinator made it and checked it out. Do not switch branches: all agents share one checkout, so a switch moves everyone. Commit there, so the review has a base revision.
@@ -157,7 +169,7 @@ For each task that can start:
    - Exit 1: a Herdr error, or the agent did not start to work on the prompt. Read the message and the screen, and do not start a second agent with the same name.
 4. The prompt has only some sentences: which task, which sections of `brief.md` and `tasks/<agent name>.md` to read, continue until the done criteria are met without a wait for confirmation, and reply as the deliverable says at the end. Give the round number in words (for example "this is round 1"), and keep the round of each task in `status.md`. Do not put a filled-in RESULT line in the prompt. Add the changes since you wrote the record (for example "Task D is done in <commit>, and all tests pass again"). Do not add `--wait`.
 5. After the prompt is sent, start the monitor and update `status.md`.
-6. About one minute later, read the screen once (`herdr agent read <name> --source recent-unwrapped --lines 15`). A worker that cannot use its model stops at once with an error, for example HTTP 403, `Not logged in`, `No API key found`, or `model is not supported`. Herdr then shows it as `done` or `idle`, and the monitor ends only after 10 minutes (exit 5). On such an error, stop the monitor. For a reviewer, go to the next kind (step 7). For the other tiers, ask the user. A Claude account without credits for one model shows `out of usage credits`.
+6. About one minute later, read the screen once (`herdr agent read <name> --source recent-unwrapped --lines 15`). A worker that cannot use its model stops at once with an error, for example HTTP 403, `Not logged in`, `No API key found`, or `model is not supported`. Herdr then shows it as `done` or `idle`, and the monitor ends only after 10 minutes (exit 5). On such an error, stop the monitor. For a reviewer, go to the next kind (step 7). For the other roles, ask the user. A Claude account without credits for one model shows `out of usage credits`.
 
 Name each agent `<work>-<task>` (for example `refactor-p3-http`), so that `herdr agent list` keeps it apart from the agents of other projects. A coordinator that you start, for example at a context handoff, gets the tab label `[coord] <goal>` and the agent name `coord-<goal>` (for example `coord-refactor-p3`), so that the user finds it at once. `<goal>` is the short goal of the new session, as in step 3 of `handoff.md`. Herdr agent names allow only lowercase letters, digits, `-`, and `_`.
 
@@ -199,15 +211,15 @@ If the summary starts with `BLOCKED`, do not review. Remove the block: decide th
 A task with code changes gets a review in two parts. Both use the base revision from the task file. Give each reviewer the verified facts about the environment (probe output, API shapes, tool versions), not only the diff, so it does not report guesses as findings. Also give it the nearest `AGENTS.md` of each changed folder as the coding standard. Reason: a folder rule (for example a cost rule for hooks) applies to the diff also when the task file does not name it.
 
 - **Second review, chosen by size**: if the repository defines a reviewer agent for the language of the diff (for example `elisp-reviewer` in `.claude/agents/`), run it, because it knows the repository rules that a generic review misses. Otherwise, if the diff has fewer than about 200 changed lines in one module, run the `ponytail:ponytail-review` skill on it. Otherwise, run the `mattpocock-skills:code-review` skill. Use the base revision as the fixed point and the task file as the spec.
-- **Bugs, regressions, and security, on every diff of 40 changed lines or more**: dispatch the review in a new tab as a read-only task (step 5), with the kind and start arguments of the reviewer tier (step 3). First write the diff to the record with `git diff <base>...HEAD -- . > <record>/evidence/<agent name>.diff`, from the repository root, and give the reviewer that path. The task file also names the review skill by the size rule of the second review: `ponytail-review` under about 200 changed lines in one module, otherwise `code-review` with the task file as the spec. This applies to each reviewer kind (Codex, Pi, agy). Write the skill name as that CLI shows it. `code-review` is installed as manual-only, so the reviewer does not see it in its skill list: tell it to read `~/.agents/skills/code-review/SKILL.md` and follow it. If the reviewer does not have the skill, it says so in its report and reviews without it. Its report goes to a fixed path and starts with a summary: the conclusion, then one line for each finding (number, severity, location). Below 40 changed lines, read the full diff yourself instead, and write this in the decision table.
+- **Bugs, regressions, and security, on every diff of 40 changed lines or more**: dispatch the review in a new tab as a read-only task (step 5), with the kind and start arguments of the bug reviewer (step 3). First write the diff to the record with `git diff <base>...HEAD -- . > <record>/evidence/<agent name>.diff`, from the repository root, and give the reviewer that path. The task file also names the review skill by the size rule of the second review: `ponytail-review` under about 200 changed lines in one module, otherwise `code-review` with the task file as the spec. This applies to each reviewer kind (Codex, Pi, agy). Write the skill name as that CLI shows it. `code-review` is installed as manual-only, so the reviewer does not see it in its skill list: tell it to read `~/.agents/skills/code-review/SKILL.md` and follow it. If the reviewer does not have the skill, it says so in its report and reviews without it. Its report goes to a fixed path and starts with a summary: the conclusion, then one line for each finding (number, severity, location). Below 40 changed lines, read the full diff yourself instead, and write this in the decision table.
 
-Accept or reject each finding with evidence.
+Accept or reject each finding with evidence. If you are still not sure of the result, dispatch the `review` role (step 3).
 
 The bug reviewer comes from another vendor than the workers when possible. Reason: a second vendor finds other faults than the vendor that wrote the code. If the reviewer cannot start, or stops at once with an access, authorization, or usage-limit error (for example HTTP 403), do not try the same kind again. Use the next one in this order, skip the ones already tried, and write each change in the decision table:
 
 1. Codex: `--kind codex`, `-m gpt-6.3-astra -c model_reasoning_effort=medium`.
 2. Pi with the nearest model that it offers (`pi --list-models astra`): `--kind pi`, `--model openai-codex/gpt-6.2-astra --thinking medium`.
-3. The account default.
+3. The account default: `--kind claude` with no `--model` and no `--effort`.
 
 When the reviewer and the workers use the same vendor, for any reason (a fallback, or the user chose it), the report to the user says "same-vendor review" and gives the reason, for example "Codex was blocked (HTTP 403)" or "chosen by the user".
 
