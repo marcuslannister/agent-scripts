@@ -74,7 +74,7 @@
 | `grilling` | mattpocock/skills | skill | N | Y | ~477 |
 | `handoff` | mattpocock/skills | skill | N | Y | ~284 |
 | `herdr` | herdrdev/herdr | skill | Y | Y | ~3792 |
-| `herdr-coordinator` | marcus | skill | Y | Y | ~10627 |
+| `herdr-coordinator` | marcus | skill | Y | Y | ~11175 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
 | `implement` | mattpocock/skills | skill | N | Y | ~174 |
@@ -159,7 +159,7 @@
 | `openclaw-relay` | steipete/agent-scripts | skill | N | N | ~1207 |
 | `oracle` | steipete/agent-scripts | skill | N | N | ~2080 |
 | `pdf` | anthropics/skills | skill | N | N | ~2005 |
-| `peekaboo` | steipete/agent-scripts | skill | N | N | ~3155 |
+| `peekaboo` | steipete/agent-scripts | skill | N | N | ~3227 |
 | `perfect-docs` | mattpocock/skills | skill | N | N | ~1223 |
 | `ponytail:ponytail` | DietrichGebert/ponytail | plugin | N | N | ~874 |
 | `ponytail:ponytail-audit` | DietrichGebert/ponytail | plugin | N | N | ~1362 |
