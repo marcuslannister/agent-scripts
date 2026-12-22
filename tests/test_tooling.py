@@ -340,6 +340,23 @@ class ToolingRegressionTests(unittest.TestCase):
             self.assertEqual(tooling.run_update_agents(env={**os.environ, "PATH": os.pathsep.join([_link_bash(ab), str(np / "bin")]), "HOME": str(ah), "CODEX_HOME": str(ah / ".codex")}), 0)
             self.assertIn("claude update", cllog.read_text()); self.assertFalse(clog.exists()); self.assertTrue((np / "bin/codex").is_symlink())
 
+    def test_run_starts_cmd_exe_by_a_backslash_path(self):
+        # A child process fakes MSYS2 python3 (os.name "nt", paths with "/"): the patches would break parallel tests.
+        # sys.executable stands in for cmd.exe: _run wants a real absolute file.
+        code = """
+import os, sys, types
+from unittest import mock
+sys.path.insert(0, sys.argv[1]); import tooling
+fake = types.SimpleNamespace(name="nt", path=os.path, environ=os.environ, pathsep=os.pathsep)
+with mock.patch.object(tooling, "os", fake), mock.patch.object(tooling, "_which", lambda *a, **k: sys.executable), mock.patch.object(tooling.subprocess, "run") as run:
+    tooling._run([sys.argv[2], "--version"])
+print(run.call_args.args[0][0])
+"""
+        with tempfile.TemporaryDirectory() as td:
+            script = Path(td) / "tool.CMD"; script.write_text("@echo off\n")
+            r = subprocess.run([sys.executable, "-B", "-c", code, str(REPO_ROOT / "agent-tooling"), str(script)], capture_output=True, text=True)
+            self.assertEqual((r.stdout.strip(), r.stderr), (sys.executable.replace("/", "\\"), ""))
+
     def test_shell_orchestrators_and_no_node(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); home = root / "home"; (home / "Projects").mkdir(parents=True)

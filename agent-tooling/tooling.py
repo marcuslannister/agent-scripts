@@ -116,7 +116,8 @@ def _run(cmd: list[str], *, cwd: Path | None = None, env: dict | None = None, ti
         elif resolved.lower().endswith((".bat", ".cmd")):
             com = _which("cmd", envp) or os.environ.get("ComSpec", "")
             if not (os.path.isabs(com) and os.path.isfile(com)): raise FileNotFoundError("cmd.exe not found as an absolute path")
-            rcmd = [com, "/c", resolved, *rcmd[1:]]
+            # MSYS2 python3 joins paths with "/", and cmd.exe reads one in its own path as a switch: ".../cmd.EXE" runs "md".
+            rcmd = [com.replace("/", "\\"), "/c", resolved, *rcmd[1:]]
         else:
             rcmd[0] = resolved
     txt = {} if raw else {"text": True, "encoding": "utf-8", "errors": "replace"}

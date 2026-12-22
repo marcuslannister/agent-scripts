@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `agent-tooling/tooling.py`: run `.cmd` and `.bat` tools under MSYS2 `python3` on Windows. The path of `cmd.exe` had a `/`, so it answered "The syntax of the command is incorrect": `update-local.sh` reported `codex update failed` and skipped the Codex plugin refresh.
+
 - Refreshed tracked skills and regenerated the selection-preserving skills matrix.
 
 - Refreshed tracked skills and regenerated the selection-preserving skills matrix.
