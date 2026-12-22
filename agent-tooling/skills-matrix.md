@@ -226,7 +226,6 @@
 | `tsk-coordinator` | smarzban/tsk | skill | N | N | ~1102 |
 | `twilio-sms` | steipete/agent-scripts | skill | N | N | ~1060 |
 | `video-transcript-downloader` | steipete/agent-scripts | skill | N | N | ~558 |
-| `visual-explainer` | nicobailon/visual-explainer | skill | N | N | ~2181 |
 | `visual-pr` | humanlayer/skills | skill | N | N | ~844 |
 | `vm-lab` | steipete/agent-scripts | skill | N | N | ~1828 |
 | `wait-what` | mattpocock/skills | skill | N | Y | ~99 |
@@ -244,7 +243,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=235 both=8 claude_only=2 codex_only=34 total_claude=10 total_codex=42 -->
+<!-- total=234 both=8 claude_only=2 codex_only=34 total_claude=10 total_codex=42 -->
 
 ## Enable-state
 
@@ -273,7 +272,6 @@ Config truth on this machine, point-in-time (mutable — retoggling a plugin cha
 | `marcus` | ? |
 | `mattpocock/skills` | https://github.com/mattpocock/skills |
 | `metrixbar` | ? |
-| `nicobailon/visual-explainer` | https://github.com/nicobailon/visual-explainer |
 | `nowledge-community` | ? |
 | `smarzban/tsk` | https://github.com/smarzban/tsk |
 | `steipete/agent-scripts` | https://github.com/steipete/agent-scripts |

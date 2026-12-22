@@ -75,20 +75,6 @@
       "discovery": "recursive"
     },
     {
-      "id": "visual-explainer",
-      "classification": "plugin-claude-only",
-      "repo": "nicobailon/visual-explainer",
-      "subroot": "plugins",
-      "staging": "nicobailon",
-      "discovery": "flat",
-      "plugin": {
-        "name": "visual-explainer",
-        "marketplaces": {
-          "claude": "visual-explainer-marketplace"
-        }
-      }
-    },
-    {
       "id": "eli5",
       "classification": "plugin-claude-only",
       "repo": "anthropics/claude-plugins-community",
@@ -107,18 +93,6 @@
         "name": "mattpocock-skills",
         "marketplaces": {
           "claude": "mattpocock"
-        }
-      }
-    },
-    {
-      "id": "waza",
-      "classification": "dual-plugin",
-      "repo": "tw93/Waza",
-      "plugin": {
-        "name": "waza",
-        "marketplaces": {
-          "claude": "waza",
-          "codex": "waza"
         }
       }
     },
