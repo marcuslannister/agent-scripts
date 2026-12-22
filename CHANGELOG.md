@@ -6,6 +6,12 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `agent-tooling/`: consolidate the shell tooling scripts into `agent-tooling/tooling.py` behind thin Bash wrappers, retire unused `distribution-topology/lock.sh`, harden OS-backed topology locking, archive stream caps, tar-first archive detection, LF-only privacy checks, and symlink/containment guards, and make `build-codex-instructions.sh` swap output atomically.
+
+- `verify.sh`, `tests/`, `global/tests/`: replace 20 Bash test scripts with parallel Python test suites (`tests/test_tooling.py`, `global/tests/test_global.py`), add 22 shrinking property tests (`tests/test_properties.py`) covering historical fix classes, and parallelize verification through `agent-tooling/verify_runner.py` (macOS 101.0 s -> 7.2 s, Windows `nuc8` 372.2 s -> 21.6 s).
+
+- `herdr-coordinator`: reduce shell fork overhead in `dispatch.sh`, `wait-settled.sh`, and their self-tests while keeping Bash 3.2 compatibility and bounded Windows concurrency.
+
 - GitHub rules: an `agent-scripts` ship skips local CI only when it only modifies `CHANGELOG.md`, `README.md`, `GLOSSARY.md`, or `docs/**/*.md`.
 
 - GitHub rules: a repository has no CI by default; only `agent-scripts` and `emacs.d` have local CI, and `ship` runs only the shipped repository's CI or reports "shipped, no CI".
