@@ -16,7 +16,7 @@
 | `anvil-advanced-ops` | marcus | skill | Y | Y | ~1394 |
 | `asd-ste100-skill` | danyuchn/asd-ste100-skill | skill | Y | Y | ~4122 |
 | `ask-matt` | mattpocock/skills | skill | N | Y | ~3152 |
-| `autoreview` | steipete/agent-scripts | skill | N | N | ~4899 |
+| `autoreview` | steipete/agent-scripts | skill | N | N | ~4900 |
 | `beeper` | steipete/agent-scripts | skill | N | N | ~250 |
 | `behavior-validator` | steipete/agent-scripts | skill | N | N | ~939 |
 | `brand-guidelines` | anthropics/skills | skill | N | N | ~558 |

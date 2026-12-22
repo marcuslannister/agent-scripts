@@ -8,6 +8,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 - Refreshed tracked skills and regenerated the selection-preserving skills matrix.
 
+- Refreshed tracked skills and regenerated the selection-preserving skills matrix.
+
 - `herdr-coordinator`: choose each worker by role (plan, design, advisor, develop, ui-develop, core-develop, review, verify, chore, Worker) in place of the tiers. Codex `gpt-6.3-astra` high does plan, advisor, and core-develop; agy `gemini-helium-high` does verify. The coordinator does not ask which models to use, and asks the user to check a model that it cannot find. The advisor starts only for a hard decision, and the `review` role only when a result is uncertain after the bug review.
 
 - `agent-tooling/`: consolidate the shell tooling scripts into `agent-tooling/tooling.py` behind thin Bash wrappers, retire unused `distribution-topology/lock.sh`, harden OS-backed topology locking, archive stream caps, tar-first archive detection, LF-only privacy checks, and symlink/containment guards, and make `build-codex-instructions.sh` swap output atomically.
