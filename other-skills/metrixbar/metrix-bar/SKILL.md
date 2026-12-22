@@ -9,7 +9,7 @@ metadata:
 
 # Metrix.Bar
 
-Metrix.Bar runs native desktop mini-apps called **dashboards** from single `.bar` files across the menu bar or system tray, screen sidebars, windows, the notch (Plus, macOS and Windows), standalone apps (Plus), and system widgets.
+Metrix.Bar runs native desktop mini-apps called **dashboards** from single `.bar` files across the menu bar or system tray, screen sidebars, windows, the notch (macOS and Windows), standalone apps, and system widgets. Free supports all entrances; Plus lifts the concurrent enabled-dashboard limit and unlocks cloud Inboxes.
 
 This skill ships **no offline reference documents**. Fetch the latest documentation live from the website's Markdown endpoints (`.md`) as needed for each task.
 
@@ -21,7 +21,7 @@ Fetch the full Markdown page for the task at hand; use `https://metrix.bar/docs/
 | --- | --- |
 | Full documentation index | `https://metrix.bar/docs/llms.txt` |
 | Install, verify checksums, launch & connect | `https://metrix.bar/docs/installation.md` |
-| Local HTTP API & `curl` examples | `https://metrix.bar/docs/local-api.md` · `https://metrix.bar/openapi.json` |
+| Local HTTP API, `/mcp` & `curl` examples | `https://metrix.bar/docs/local-api.md` · `https://metrix.bar/openapi.json` |
 | URL schemes (`metrixbar://` deep links) | `https://metrix.bar/docs/url-schemes.md` |
 | `.bar` format, permissions, inputs, actions & Worker lifecycle | `https://metrix.bar/docs/bar-format.md` |
 | Render surfaces (tray, panel, window, widget, notch, overlay, popover) | `https://metrix.bar/docs/surfaces.md` |
@@ -37,9 +37,10 @@ Fetch the full Markdown page for the task at hand; use `https://metrix.bar/docs/
 
 - Distinguish three states before acting: **not installed**, **installed but stopped**, and **running but disconnected**. Never reinstall an existing app.
 - If installation is needed and requested by the user, fetch `https://metrix.bar/docs/installation.md` and follow its live OS/CPU detection, `release-info.json` filtering (prefer `stable`; use `preview` only if requested), SHA-256 verification, and platform install steps. Never bypass OS protections or elevate privileges on your own.
-- If installed but stopped, launch it. If running but disconnected, ask the user to click **Copy Prompt** at the top of **Overview** (or open **Agent**, confirm **Enable local API** is on and **Running**, and click **Copy Prompt**) and send it to this session. Never read private app config files to discover a token.
-- Connect using the exact loopback base URL and Bearer token from **Copy Prompt** (default port `6387` is only a preference). Never send an `Origin` header, and keep tokens/secrets out of source files, fixtures, logs, and replies.
-- Verify two conditions separately: unauthenticated `GET /v0/health` (reachability) followed by authenticated `GET /v0/dashboards` (authorization).
+- If installed but stopped, launch it. If running but disconnected, ask the user to click **Copy Prompt** at the top of **Overview** (or open **Agent** in the sidebar, confirm **Enable local API** is on and **Running**, and click **Copy Prompt**) and send it to this session. Never read private app config files to discover a token.
+- Connect using the exact base URL and Bearer token from **Copy Prompt** or the **Agent** page (default `127.0.0.1:6387` is only a preference; the user may also enable specific LAN IPs under **Listen addresses**). Never send an `Origin` header, ensure `Host` matches an active listen address, and keep tokens/secrets out of source files, fixtures, logs, and replies.
+- The same server also exposes a **Streamable HTTP MCP server** at `/mcp` using Code Mode (`search` queries the read-only OpenAPI 3.1 `spec` and `resolveRef`, while `execute` runs sandboxed JS against 1:1 `metrix.<operationId>()` / `metrix.request()` methods with screenshots auto-attached as MCP image content).
+- Verify two conditions separately over HTTP: unauthenticated `GET /v0/health` (reachability) followed by authenticated `GET /v0/dashboards` (authorization).
 
 ## 2. Official dashboards and instances
 
@@ -84,7 +85,7 @@ Separate dashboard errors (fixable via `/v0/validate`, `/v0/check`, and snapshot
 For app bugs, help the user attach **both** a redacted **diagnostic profile** and the app's **diagnostic logs** in one support email:
 
 1. **Generate the diagnostic profile** (only after user confirmation; never run remote scripts or upload silently):
-   - **macOS / Linux**: Download `https://metrix.bar/diagnose.sh` so the user can inspect it, then run it (`curl -fsSL https://metrix.bar/diagnose.sh -o metrix-diagnose.sh && bash metrix-diagnose.sh`). Pass `--no-upload` to review the redacted JSON locally first, or `--upload` once the user approves PrivateBin v2 upload.
+   - **macOS / Linux**: Download `https://metrix.bar/diagnose.sh` (`curl -fsSL https://metrix.bar/diagnose.sh -o metrix-diagnose.sh`), let the user inspect it, then run `bash metrix-diagnose.sh`. Pass `--no-upload` to review the redacted JSON locally first, or `--upload` once the user approves PrivateBin v2 upload.
    - **Windows (PowerShell)**: Download `https://metrix.bar/diagnose.ps1` (`Invoke-WebRequest -Uri https://metrix.bar/diagnose.ps1 -OutFile metrix-diagnose.ps1`), let the user inspect it, then run `powershell -ExecutionPolicy Bypass -File .\metrix-diagnose.ps1` (supports `-NoUpload` for local review and `-Upload` once approved).
    - The script collects a privacy-redacted JSON profile (OS/display, install/signature, `metrixbar doctor`, directory health, companion status, allowlisted config summary, external reachability, and unauthenticated local API health—excluding secrets, tokens, dashboard inputs/source, custom names, hostnames, usernames, and private logs). When approved, it encrypts locally using PrivateBin v2 (3-day expiry) and prints a **Diagnostic profile** URL and password.
 2. **Export diagnostic logs from the app**:
