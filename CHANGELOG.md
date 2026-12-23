@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `herdr-coordinator`: split `SKILL.md` into an 18.8 KB core skeleton and seven branch-triggered files under `references/` (`agent-selection.md`, `record-format.md`, `review.md`, `parallel.md`, `kanzo.md`, `handover.md`, `agents.md`) so `agy` no longer truncates the skill on load, add an Antigravity (`agy`) host section to `references/agents.md`, and update the skills matrix token count (`~11175` to `~4706`).
+
 - `agent-cast`: select it for Codex, so Codex and `agy` get a manual-only copy in `~/.agents/skills`.
 
 - Removed the `waza` and `visual-explainer` sources and the staged `other-skills/nicobailon/` copy. Installed plugins stay on each machine; the tooling does not refresh them now.
