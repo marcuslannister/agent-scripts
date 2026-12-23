@@ -2,14 +2,14 @@
 
 | Availability | Claude | Codex |
 |---|---|---|
-| Total | 10 | 42 |
-| Shared | 8 | 8 |
-| Agent-only | 2 | 34 |
+| Total | 10 | 43 |
+| Shared | 9 | 9 |
+| Agent-only | 1 | 34 |
 
 | Skill | Source | Type | Claude | Codex | ~Tokens |
 |---|---|---|---|---|---|
 | `academy-guide` | anthropics/skills | skill | N | N | ~1928 |
-| `agent-cast` | KKKKhazix/khazix-skills | skill | Y | N | ~164 |
+| `agent-cast` | KKKKhazix/khazix-skills | skill | Y | Y | ~164 |
 | `agent-transcript` | steipete/agent-scripts | skill | N | N | ~697 |
 | `aihot` | KKKKhazix/khazix-skills | skill | N | N | ~474 |
 | `algorithmic-art` | anthropics/skills | skill | N | N | ~4933 |
@@ -243,7 +243,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=234 both=8 claude_only=2 codex_only=34 total_claude=10 total_codex=42 -->
+<!-- total=234 both=9 claude_only=1 codex_only=34 total_claude=10 total_codex=43 -->
 
 ## Enable-state
 
@@ -253,8 +253,8 @@ Config truth on this machine, point-in-time (mutable — retoggling a plugin cha
 |---|---|---|
 | Enabled | 1 | 0 |
 | Disabled | 0 | 0 |
-| Always-on | 9 | 42 |
-| Total | 10 | 42 |
+| Always-on | 9 | 43 |
+| Total | 10 | 43 |
 
 ## Repos
 
