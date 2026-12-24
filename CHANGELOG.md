@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (addyosmani 702dac3, anthropics 719bc4d, matt 688f28b, smarzban 0b5de63) and regenerated the selection-preserving skills matrix.
+
 - `herdr-coordinator`: tighten `dispatch.sh` polling defaults from `3 s` (`10` tries) to `1 s` (`30` tries) with check-before-sleep and a final check after all 30 intervals, exit 1 if readiness never reaches `idle` or `done`, guard `--resend` against resumed work before reading lingering dialog text, and test real defaults and sleep counts in `test-dispatch.sh`.
 
 - `herdr-coordinator`: split `SKILL.md` into an 18.8 KB core skeleton and seven branch-triggered files under `references/` (`agent-selection.md`, `record-format.md`, `review.md`, `parallel.md`, `kanzo.md`, `handover.md`, `agents.md`) so `agy` no longer truncates the skill on load, add an Antigravity (`agy`) host section to `references/agents.md`, and update the skills matrix token count (`~11175` to `~4706`).

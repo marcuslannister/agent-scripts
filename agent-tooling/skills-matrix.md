@@ -16,7 +16,7 @@
 | `anvil-advanced-ops` | marcus | skill | Y | Y | ~1394 |
 | `asd-ste100-skill` | danyuchn/asd-ste100-skill | skill | Y | Y | ~4122 |
 | `ask-matt` | mattpocock/skills | skill | N | Y | ~3152 |
-| `autoreview` | steipete/agent-scripts | skill | N | N | ~4900 |
+| `autoreview` | steipete/agent-scripts | skill | N | N | ~4992 |
 | `beeper` | steipete/agent-scripts | skill | N | N | ~250 |
 | `behavior-validator` | steipete/agent-scripts | skill | N | N | ~939 |
 | `brand-guidelines` | anthropics/skills | skill | N | N | ~558 |
@@ -25,7 +25,7 @@
 | `canvas-design` | anthropics/skills | skill | N | N | ~2984 |
 | `chief-of-staff` | mattpocock/skills | skill | N | N | ~1117 |
 | `claude-academy-guide` | anthropics/skills | skill | N | N | ~1978 |
-| `claude-api` | anthropics/skills | skill | N | N | ~28737 |
+| `claude-api` | anthropics/skills | skill | N | N | ~28679 |
 | `claude-automation-recommender` | anthropics/claude-plugins-official | plugin | N | N | ~2709 |
 | `claude-handoff` | mattpocock/skills | skill | N | N | ~356 |
 | `clawsweeper-status` | steipete/agent-scripts | skill | N | N | ~971 |
@@ -48,7 +48,7 @@
 | `doc-coauthoring` | anthropics/skills | skill | N | N | ~3953 |
 | `docx` | anthropics/skills | skill | N | N | ~1860 |
 | `domain-dns-ops` | steipete/agent-scripts | skill | N | N | ~679 |
-| `domain-modeling` | mattpocock/skills | skill | N | Y | ~825 |
+| `domain-modeling` | mattpocock/skills | skill | N | Y | ~892 |
 | `dx:gha` | ykdojo | plugin | N | N | ~639 |
 | `dx:half-clone` | ykdojo | plugin | N | N | ~371 |
 | `dx:handoff` | ykdojo | plugin | N | N | ~203 |
@@ -144,12 +144,12 @@
 | `native-app-performance` | steipete/agent-scripts | skill | N | N | ~486 |
 | `neat-freak` | KKKKhazix/khazix-skills | skill | N | N | ~1344 |
 | `notcrawl` | steipete/agent-scripts | skill | N | N | ~271 |
-| `nowledge-mem:bridge` | nowledge-community | plugin | N | N | ~4796 |
+| `nowledge-mem:bridge` | nowledge-community | plugin | N | N | ~4841 |
 | `nowledge-mem:claude-memory-graph` | nowledge-community | plugin | N | N | ~1350 |
 | `nowledge-mem:distill-memory` | nowledge-community | plugin | N | N | ~806 |
 | `nowledge-mem:explore-graph` | nowledge-community | plugin | N | N | ~259 |
 | `nowledge-mem:identity-from-session` | nowledge-community | plugin | N | N | ~643 |
-| `nowledge-mem:read-working-memory` | nowledge-community | plugin | N | N | ~1064 |
+| `nowledge-mem:read-working-memory` | nowledge-community | plugin | N | N | ~1150 |
 | `nowledge-mem:save-thread` | nowledge-community | plugin | N | N | ~1692 |
 | `nowledge-mem:search-memory` | nowledge-community | plugin | N | N | ~1379 |
 | `npm` | steipete/agent-scripts | skill | N | N | ~1131 |
@@ -181,7 +181,7 @@
 | `retro` | mattpocock/skills | skill | N | Y | ~1094 |
 | `rpi` | humanlayer/skills | skill | N | N | ~1339 |
 | `scaffold-exercises` | mattpocock/skills | skill | N | Y | ~897 |
-| `session-viewer` | steipete/agent-scripts | skill | N | N | ~1126 |
+| `session-viewer` | steipete/agent-scripts | skill | N | N | ~1147 |
 | `setup-matt-pocock-skills` | mattpocock/skills | skill | N | Y | ~1883 |
 | `setup-pre-commit` | mattpocock/skills | skill | N | N | ~564 |
 | `setup-ts-deep-modules` | mattpocock/skills | skill | N | Y | ~1921 |
@@ -222,8 +222,8 @@
 | `to-spec` | mattpocock/skills | skill | N | Y | ~760 |
 | `to-tickets` | mattpocock/skills | skill | N | Y | ~1441 |
 | `triage` | mattpocock/skills | skill | N | Y | ~1639 |
-| `tsk-cli` | smarzban/tsk | skill | N | N | ~1289 |
-| `tsk-coordinator` | smarzban/tsk | skill | N | N | ~1102 |
+| `tsk-cli` | smarzban/tsk | skill | N | N | ~1215 |
+| `tsk-coordinator` | smarzban/tsk | skill | N | N | ~1103 |
 | `twilio-sms` | steipete/agent-scripts | skill | N | N | ~1060 |
 | `video-transcript-downloader` | steipete/agent-scripts | skill | N | N | ~558 |
 | `visual-pr` | humanlayer/skills | skill | N | N | ~844 |
