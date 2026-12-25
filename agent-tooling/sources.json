@@ -58,6 +58,14 @@
       "discovery": "recursive"
     },
     {
+      "id": "jev-code-skill",
+      "classification": "source-only",
+      "repo": "FrancoisChastel/jev-code",
+      "subroot": "skills",
+      "staging": "francoischastel",
+      "discovery": "flat"
+    },
+    {
       "id": "matt-skills",
       "classification": "npx-only",
       "repo": "mattpocock/skills",
@@ -82,6 +90,17 @@
         "name": "eli5",
         "marketplaces": {
           "claude": "claude-community"
+        }
+      }
+    },
+    {
+      "id": "jev-code-plugin",
+      "classification": "plugin-claude-only",
+      "repo": "FrancoisChastel/jev-code",
+      "plugin": {
+        "name": "jev-code",
+        "marketplaces": {
+          "claude": "jev-code"
         }
       }
     },

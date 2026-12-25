@@ -2,9 +2,9 @@
 
 | Availability | Claude | Codex |
 |---|---|---|
-| Total | 10 | 43 |
+| Total | 11 | 44 |
 | Shared | 9 | 9 |
-| Agent-only | 1 | 34 |
+| Agent-only | 2 | 35 |
 
 | Skill | Source | Type | Claude | Codex | ~Tokens |
 |---|---|---|---|---|---|
@@ -83,6 +83,8 @@
 | `improve-codebase-architecture` | mattpocock/skills | skill | N | Y | ~1493 |
 | `instruments-profiling` | steipete/agent-scripts | skill | N | N | ~936 |
 | `internal-comms` | anthropics/skills | skill | N | N | ~377 |
+| `jev` | FrancoisChastel/jev-code | plugin | Y | N | ~2307 |
+| `jev` | FrancoisChastel/jev-code | skill | N | Y | ~2307 |
 | `khazix-writer` | KKKKhazix/khazix-skills | skill | N | N | ~2394 |
 | `leader` | KKKKhazix/khazix-skills | skill | N | N | ~767 |
 | `loop-me` | mattpocock/skills | skill | N | Y | ~630 |
@@ -243,7 +245,7 @@
 | `xlsx` | anthropics/skills | skill | N | N | ~2429 |
 | `xurl` | steipete/agent-scripts | skill | N | N | ~840 |
 
-<!-- total=234 both=9 claude_only=1 codex_only=34 total_claude=10 total_codex=43 -->
+<!-- total=236 both=9 claude_only=2 codex_only=35 total_claude=11 total_codex=44 -->
 
 ## Enable-state
 
@@ -251,16 +253,17 @@ Config truth on this machine, point-in-time (mutable — retoggling a plugin cha
 
 | State | Claude | Codex |
 |---|---|---|
-| Enabled | 1 | 0 |
+| Enabled | 2 | 0 |
 | Disabled | 0 | 0 |
-| Always-on | 9 | 43 |
-| Total | 10 | 43 |
+| Always-on | 9 | 44 |
+| Total | 11 | 44 |
 
 ## Repos
 
 | Repo | URL |
 |---|---|
 | `DietrichGebert/ponytail` | https://github.com/DietrichGebert/ponytail |
+| `FrancoisChastel/jev-code` | https://github.com/FrancoisChastel/jev-code |
 | `KKKKhazix/khazix-skills` | https://github.com/KKKKhazix/khazix-skills |
 | `addyosmani/agent-skills` | https://github.com/addyosmani/agent-skills |
 | `anthropics/claude-plugins-community` | https://github.com/anthropics/claude-plugins-community |

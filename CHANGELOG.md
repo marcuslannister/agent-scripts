@@ -6,6 +6,10 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Added `global/bin/setup-jev.sh`: one command that sets up jev-code with OpenCode Zen on a machine.
+
+- Added the `jev` skill from `FrancoisChastel/jev-code`: Claude Code uses the plugin; Codex uses the copy staged in `other-skills/francoischastel/`.
+
 - `herdr-coordinator`: after a rework, give the reviewer a rework-only delta diff as the scope and the full base diff as context only, and apply the review size rules to the delta.
 
 - `global/AGENTS.md`: send independent tool calls in one turn, and chain dependent shell commands in one call.
