@@ -76,7 +76,7 @@ def main() -> int:
     os.chdir(REPO_ROOT)
     tasks: list[tuple[str, object]] = []
     # Schedule heaviest subprocess checks first so parallel workers finish together.
-    for st in sorted(glob.glob("other-skills/marcus/*/test-*.sh") + glob.glob("skills/*/scripts/test-*.sh")):
+    for st in sorted(glob.glob("other-skills/marcus/*/test-*.sh") + glob.glob("skills/*/scripts/test-*.sh") + glob.glob("global/bin/test-*.sh")):
         if st.endswith("test-octopool-audit.sh") and sys.platform != "darwin":
             print(f"SKIP {st}: macOS only"); continue
         tasks.append((st, lambda path=st: _run_cmd(["bash", path])))
