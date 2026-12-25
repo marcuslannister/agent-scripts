@@ -1323,11 +1323,12 @@ def run_update_plugins(*, script_dir: Path | None = None, home: Path | None = No
                 inst = {i["id"] for i in cd if isinstance(i, dict) and "id" in i}
                 for s in sdoc["sources"]:
                     mp = (s.get("plugin") or {}).get("marketplaces", {}).get("claude")
-                    if not mp or not rn(f"{s['id']}: Claude marketplace update failed", ["claude", "plugin", "marketplace", "update", mp]): continue
+                    if not mp: continue
                     pid = f"{s['plugin']['name']}@{mp}"
-                    if pid in inst:
-                        if rn(f"{s['id']}: Claude plugin update failed", ["claude", "plugin", "update", pid]): _info(f"{s['id']}: Claude plugin {pid} refreshed")
-                    else: _info(f"{s['id']}: Claude plugin {pid} not installed; skipping (install once with: claude plugin install {pid})")
+                    # No marketplace update for an uninstalled plugin: the marketplace can be absent too.
+                    if pid not in inst: _info(f"{s['id']}: Claude plugin {pid} not installed; skipping (install once with: claude plugin install {pid})"); continue
+                    if not rn(f"{s['id']}: Claude marketplace update failed", ["claude", "plugin", "marketplace", "update", mp]): continue
+                    if rn(f"{s['id']}: Claude plugin update failed", ["claude", "plugin", "update", pid]): _info(f"{s['id']}: Claude plugin {pid} refreshed")
     else: _info("claude CLI not found; skipping Claude plugin refresh")
 
     if _which("codex", path=env.get("PATH")):
@@ -1353,7 +1354,7 @@ def run_update_plugins(*, script_dir: Path | None = None, home: Path | None = No
 
     for pl in ("nowledge", "ponytail", "eli5"):
         hk = h / f".claude/hooks/{pl}-lean.sh"
-        if hk.is_file() and rn(f"{pl}: lean context patch failed", ["bash", str(hk)]): _info(f"{pl}: lean context patch applied")
+        if hk.is_file() and rn(f"{pl}: lean context patch failed", ["bash", hk.as_posix()]): _info(f"{pl}: lean context patch applied")
     # Run in-process (avoids 2 cold Python spawns per refresh).
     for lbl, fn in (("nowledge (Pi)", lambda: run_nowledge_lean(["--pi-only"], home=h, env=env)),
                     ("ponytail (agy, Pi)", lambda: run_ponytail_lean(home=h))):

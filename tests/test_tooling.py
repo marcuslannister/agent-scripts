@@ -307,14 +307,20 @@ class ToolingRegressionTests(unittest.TestCase):
             (sdir / "sources.json").write_text(json.dumps({"version": 2, "sources": [
                 {"id": "waza", "classification": "dual-plugin", "repo": "tw93/Waza", "plugin": {"name": "waza", "marketplaces": {"claude": "waza", "codex": "waza"}}},
                 {"id": "big", "classification": "dual-plugin", "repo": "ex/big", "plugin": {"name": "big", "marketplaces": {"claude": "ex", "codex": "big-mp"}, "codexUpgrade": "manual"}},
+                {"id": "gone", "classification": "dual-plugin", "repo": "ex/gone", "plugin": {"name": "gone", "marketplaces": {"claude": "gone-mp"}}},
             ]}))
             log = st / "calls.log"
             _exec(bdir / "claude", f'#!/usr/bin/env bash\necho "claude $*" >> "{log}"\ncase "$*" in "plugin list --json") echo \'[{{"id":"waza@waza"}},{{"id":"big@ex"}}]\';; "plugin marketplace update ex") echo boom >&2; exit 1;; esac\n')
             _exec(bdir / "codex", f'#!/usr/bin/env bash\necho "codex $*" >> "{log}"\ncase "$*" in "plugin marketplace list --json") echo \'{{"marketplaces":[{{"name":"waza"}}]}}\';; "plugin list --json -c features.remote_plugin=false") echo \'{{"installed":[{{"pluginId":"waza@waza","installed":true}}]}}\';; esac\n')
             env_pl = {**os.environ, "PATH": _link_bash(bdir), "HOME": str(home), "CODEX_HOME": str(home / ".codex")}
-            self.assertEqual(tooling.run_update_plugins(script_dir=sdir, home=home, env=env_pl), 0)
+            hooks = home / ".claude/hooks"; hooks.mkdir(parents=True); (hooks / "lib.sh").write_text(f': > "{(st / "lib-loaded").as_posix()}"\n', newline="\n")
+            (hooks / "eli5-lean.sh").write_text('d=${BASH_SOURCE[0]%/*}; [[ $d == "${BASH_SOURCE[0]}" ]] && d=.\nsource "$d/lib.sh"\n', newline="\n")
+            env_hk = {**env_pl, "PATH": env_pl["PATH"] + (os.pathsep + os.path.dirname(shutil.which("bash")) if os.name == "nt" else "")}  # _link_bash links no bash on Windows
+            self.assertEqual(tooling.run_update_plugins(script_dir=sdir, home=home, env=env_hk), 0)
+            self.assertTrue((st / "lib-loaded").exists())  # a backslash path would look for ./lib.sh on Windows
             calls = log.read_text().splitlines()
             self.assertIn("claude plugin update waza@waza", calls); self.assertNotIn("claude plugin update big@ex", calls)
+            self.assertNotIn("claude plugin marketplace update gone-mp", calls)
             self.assertIn("codex plugin marketplace upgrade waza", calls); self.assertNotIn("codex plugin marketplace upgrade big-mp", calls)
             hk = home / ".codex/plugins/cache/nowledge-community/nowledge-mem/9.9.9/hooks/nmem-context.py"; hk.parent.mkdir(parents=True)
             hk.write_text('import os\nPROMPT_ROUTING_GUIDANCE="p"\ndef _write_hook_response(e,t): pass\ndef main(p):\n    event_name=p["e"]\n    resume_context = ""\n    if event_name == "UserPromptSubmit":\n        guidance = PROMPT_ROUTING_GUIDANCE\n    elif event_name == "SubagentStart":\n        guidance = "s"\n')
