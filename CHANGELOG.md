@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Fixed a flaky `repair-codex-registry` test: only its timeout case keeps the 1 s limit, so the other cases no longer fail when the checks run in parallel.
+
 - Added `global/bin/setup-jev.sh`: one command that sets up jev-code with OpenCode Zen on a machine.
 
 - Added the `jev` skill from `FrancoisChastel/jev-code`: Claude Code uses the plugin; Codex uses the copy staged in `other-skills/francoischastel/`.

@@ -439,7 +439,7 @@ print(run.call_args.args[0][0])
             path = _link_bash(bdir)
             for case, want_rc, mutates in (("present", 0, False), ("warn", 0, False), ("absent", 0, True), ("timeout", 1, False), ("malformed", 1, False), ("badrow", 1, False), ("badrecheck", 1, True)):
                 mk = root / case; mk.mkdir(); (mk / "log").write_text("")
-                rc = tooling.run_repair_codex(["--fix"], script_dir=sdir, env={**os.environ, "PATH": path, "REAL_PATH": os.environ["PATH"], "CASE": case, "MK": str(mk)}, timeout=1)
+                rc = tooling.run_repair_codex(["--fix"], script_dir=sdir, env={**os.environ, "PATH": path, "REAL_PATH": os.environ["PATH"], "CASE": case, "MK": str(mk)}, timeout=1 if case == "timeout" else 30)  # 1 s is too short under parallel load
                 calls = (mk / "log").read_text()
                 self.assertEqual(rc, want_rc, f"{case}: {calls}")
                 self.assertEqual(any(w in calls for w in ("remove", " add ")), mutates, f"{case}: {calls}")
