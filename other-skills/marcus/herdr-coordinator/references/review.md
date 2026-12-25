@@ -81,7 +81,10 @@ Do only light checks yourself (the summary, the review, the diff stat, the commi
 
 - If context use is more than 35%, or its summary has a `Handover` section, do not send the work to that agent. Get the handover as in [`references/record-format.md`](record-format.md) if it is missing, then start a new agent (same kind, unless the user says otherwise) whose task file points to the handover. Reason: each step with a large context is slow, and a worker can decline its own handoff hook.
 - Otherwise, use `herdr agent prompt` with the path of the review findings. Give the next round number in words (as in step 5). Write that round in `status.md`, then start a new monitor with it (step 6). Reason: the RESULT line of the old round is still on the screen.
-- After the rework, review the changed part again.
+- After the rework, review the changed part again. Reason: a review of the full diff reads again what the last review already checked.
+  - Export the rework-only delta from the repository root: `git diff <reviewed commit>..HEAD -- . > <record>/evidence/<agent name>-delta.diff`. `<reviewed commit>` is the commit that the last review read, not the review baseline, which moves only at acceptance.
+  - Give the reviewer the delta as the scope, and a new full base diff as context only. Use the delta size for the size rules of Part 1 and Part 2.
+  - If the work is not committed, copy the changed files to `<record>/evidence/` before the rework, and make the delta against that copy.
 
 ## Acceptance
 

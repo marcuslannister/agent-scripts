@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- `herdr-coordinator`: after a rework, give the reviewer a rework-only delta diff as the scope and the full base diff as context only, and apply the review size rules to the delta.
+
 - `global/AGENTS.md`: send independent tool calls in one turn, and chain dependent shell commands in one call.
 
 - Refreshed staged third-party skills (addyosmani 702dac3, anthropics 719bc4d, matt 688f28b, smarzban 0b5de63) and regenerated the selection-preserving skills matrix.
