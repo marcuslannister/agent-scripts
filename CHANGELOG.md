@@ -8,7 +8,9 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 - `update-plugins`: pass the lean hooks a `/` path, so they find `lib.sh` on Windows.
 
-- `update-plugins`: skip the Claude marketplace update for a plugin that is not installed, so a machine without `jev-code` shows no failure.
+- `update-plugins`: skip the Claude marketplace update for a plugin that is not installed, so a machine without `jev-code` shows no failure. The skip message now also gives the command that adds the marketplace.
+
+- `update-plugins`: warn when the Claude plugin list has an unexpected format, instead of reporting every plugin as not installed.
 
 - Fixed a flaky `repair-codex-registry` test: only its timeout case keeps the 1 s limit, so the other cases no longer fail when the checks run in parallel.
 

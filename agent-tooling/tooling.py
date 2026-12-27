@@ -1318,15 +1318,16 @@ def run_update_plugins(*, script_dir: Path | None = None, home: Path | None = No
             try:
                 cd = json.loads(rc.stdout)
                 if not isinstance(cd, list): raise ValueError
-            except Exception: _warn("Claude plugin inventory returned invalid JSON; skipping Claude plugin refresh")
-            else:
                 inst = {i["id"] for i in cd if isinstance(i, dict) and "id" in i}
+                if cd and not inst: raise ValueError  # a new format would make every plugin look uninstalled
+            except Exception: _warn("Claude plugin inventory has an unexpected format; skipping Claude plugin refresh")
+            else:
                 for s in sdoc["sources"]:
                     mp = (s.get("plugin") or {}).get("marketplaces", {}).get("claude")
                     if not mp: continue
                     pid = f"{s['plugin']['name']}@{mp}"
                     # No marketplace update for an uninstalled plugin: the marketplace can be absent too.
-                    if pid not in inst: _info(f"{s['id']}: Claude plugin {pid} not installed; skipping (install once with: claude plugin install {pid})"); continue
+                    if pid not in inst: _info(f"{s['id']}: Claude plugin {pid} not installed; skipping (install once with: claude plugin marketplace add {s['repo']} && claude plugin install {pid})"); continue
                     if not rn(f"{s['id']}: Claude marketplace update failed", ["claude", "plugin", "marketplace", "update", mp]): continue
                     if rn(f"{s['id']}: Claude plugin update failed", ["claude", "plugin", "update", pid]): _info(f"{s['id']}: Claude plugin {pid} refreshed")
     else: _info("claude CLI not found; skipping Claude plugin refresh")

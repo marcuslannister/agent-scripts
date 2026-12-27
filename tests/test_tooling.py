@@ -2,7 +2,7 @@
 """Unified fast unit + integration regression suite replacing all 17 legacy Bash tests."""
 from __future__ import annotations
 
-import concurrent.futures, hashlib, json, os, shutil, subprocess, sys, tarfile, tempfile, unittest
+import concurrent.futures, contextlib, hashlib, io, json, os, shutil, subprocess, sys, tarfile, tempfile, unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -320,8 +320,14 @@ class ToolingRegressionTests(unittest.TestCase):
             self.assertTrue((st / "lib-loaded").exists())  # a backslash path would look for ./lib.sh on Windows
             calls = log.read_text().splitlines()
             self.assertIn("claude plugin update waza@waza", calls); self.assertNotIn("claude plugin update big@ex", calls)
-            self.assertNotIn("claude plugin marketplace update gone-mp", calls)
+            self.assertIn("claude plugin marketplace update waza", calls)
+            self.assertNotIn("claude plugin marketplace update gone-mp", calls); self.assertNotIn("claude plugin update gone@gone-mp", calls)
             self.assertIn("codex plugin marketplace upgrade waza", calls); self.assertNotIn("codex plugin marketplace upgrade big-mp", calls)
+            # Entries without an "id" mean an unknown format: warn, do not report every plugin as uninstalled.
+            _exec(bdir / "claude", f'#!/usr/bin/env bash\necho "claude $*" >> "{log}"\necho \'[{{"name":"waza@waza"}}]\'\n'); log.write_text("")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err): self.assertEqual(tooling.run_update_plugins(script_dir=sdir, home=home, env=env_hk), 0)
+            self.assertIn("Claude plugin inventory has an unexpected format", err.getvalue()); self.assertNotIn("claude plugin marketplace update", log.read_text())
             hk = home / ".codex/plugins/cache/nowledge-community/nowledge-mem/9.9.9/hooks/nmem-context.py"; hk.parent.mkdir(parents=True)
             hk.write_text('import os\nPROMPT_ROUTING_GUIDANCE="p"\ndef _write_hook_response(e,t): pass\ndef main(p):\n    event_name=p["e"]\n    resume_context = ""\n    if event_name == "UserPromptSubmit":\n        guidance = PROMPT_ROUTING_GUIDANCE\n    elif event_name == "SubagentStart":\n        guidance = "s"\n')
             self.assertEqual(tooling.run_nowledge_lean(["--codex-only"], home=home, env={**env_pl, "NOWLEDGE_LEAN_CODEX": "1"}), 0)
