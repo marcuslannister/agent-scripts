@@ -7,3 +7,4 @@ Use these tools when Kagi (`kagi_search_fetch`, `kagi_extract`) or Anvil (`http-
 - For a page in Chinese or another non-ASCII language, start with `kagi_extract`: it returns clean markdown in one call, and `http-fetch` returns such text as octal-escaped bytes.
 - For a page that needs JavaScript or gives an empty result, use `kagi_extract` or `browser-fetch`.
 - Screenshot or live-UI bugs: use `$browser-use`.
+- X/Twitter post: read `https://api.fxtwitter.com/<handle>/status/<id>` (JSON, no auth). Nitter is dead.
