@@ -6,6 +6,8 @@ summary: Timeline of guardrail helper changes mirrored from Sweetistics and rela
 
 ## Unreleased
 
+- Refreshed staged third-party skills (smarzban 9eabd31) and regenerated the selection-preserving skills matrix.
+
 - Refreshed staged third-party skills (khazix ccc441b, matt 558baad, smarzban 1162f47) and regenerated the selection-preserving skills matrix.
 
 - `update-plugins`: pass the lean hooks a `/` path, so they find `lib.sh` on Windows.
