@@ -77,7 +77,7 @@
 | `herdr-coordinator` | marcus | skill | Y | Y | ~4706 |
 | `hopper-debugger` | steipete/agent-scripts | skill | N | N | ~1647 |
 | `hv-analysis` | KKKKhazix/khazix-skills | skill | N | N | ~1867 |
-| `implement` | mattpocock/skills | skill | N | Y | ~174 |
+| `implement` | mattpocock/skills | skill | N | Y | ~173 |
 | `implement-spec` | mattpocock/skills | skill | N | N | ~746 |
 | `improve-claude-md` | humanlayer/skills | skill | N | N | ~2351 |
 | `improve-codebase-architecture` | mattpocock/skills | skill | N | Y | ~1493 |
@@ -85,8 +85,8 @@
 | `internal-comms` | anthropics/skills | skill | N | N | ~377 |
 | `jev` | FrancoisChastel/jev-code | plugin | Y | N | ~2307 |
 | `jev` | FrancoisChastel/jev-code | skill | N | Y | ~2307 |
-| `khazix-writer` | KKKKhazix/khazix-skills | skill | N | N | ~2394 |
-| `leader` | KKKKhazix/khazix-skills | skill | N | N | ~767 |
+| `khazix-writer` | KKKKhazix/khazix-skills | skill | N | N | ~2188 |
+| `leader` | KKKKhazix/khazix-skills | skill | N | N | ~329 |
 | `loop-me` | mattpocock/skills | skill | N | Y | ~630 |
 | `mac-maintenance` | steipete/agent-scripts | skill | N | N | ~186 |
 | `maintainer-orchestrator` | steipete/agent-scripts | skill | N | N | ~2827 |
@@ -139,12 +139,12 @@
 | `mattpocock-skills:writing-great-skills` | mattpocock/skills | plugin | N | N | ~2332 |
 | `mattpocock-skills:writing-shape` | mattpocock/skills | plugin | N | N | ~1479 |
 | `mcp-builder` | anthropics/skills | skill | N | N | ~2773 |
-| `metrix-bar` | metrixbar | skill | Y | Y | ~3601 |
+| `metrix-bar` | metrixbar | skill | Y | Y | ~3912 |
 | `migrate-to-shoehorn` | mattpocock/skills | skill | N | Y | ~697 |
 | `nano-banana-pro` | steipete/agent-scripts | skill | N | N | ~1411 |
 | `narrow-react-prop-types` | humanlayer/skills | skill | N | N | ~1941 |
 | `native-app-performance` | steipete/agent-scripts | skill | N | N | ~486 |
-| `neat-freak` | KKKKhazix/khazix-skills | skill | N | N | ~1344 |
+| `neat-freak` | KKKKhazix/khazix-skills | skill | N | N | ~1298 |
 | `notcrawl` | steipete/agent-scripts | skill | N | N | ~271 |
 | `nowledge-mem:bridge` | nowledge-community | plugin | N | N | ~4841 |
 | `nowledge-mem:claude-memory-graph` | nowledge-community | plugin | N | N | ~1350 |
@@ -224,7 +224,7 @@
 | `to-spec` | mattpocock/skills | skill | N | Y | ~760 |
 | `to-tickets` | mattpocock/skills | skill | N | Y | ~1441 |
 | `triage` | mattpocock/skills | skill | N | Y | ~1639 |
-| `tsk-cli` | smarzban/tsk | skill | N | N | ~1215 |
+| `tsk-cli` | smarzban/tsk | skill | N | N | ~1292 |
 | `tsk-coordinator` | smarzban/tsk | skill | N | N | ~1103 |
 | `twilio-sms` | steipete/agent-scripts | skill | N | N | ~1060 |
 | `video-transcript-downloader` | steipete/agent-scripts | skill | N | N | ~558 |
